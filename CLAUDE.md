@@ -6,6 +6,9 @@ Family meal planner POC. No authentication — single shared ingredient inventor
 
 **Goal:** validate the concept (ingredient inventory + recipe management + weekly meal planning + shopping list + AI suggestions) before adding multi-family auth.
 
+**Production URL:** https://family-meal-five.vercel.app
+**Supabase project:** `mfqnwqzprrdqkkawvdds` (region: eu-west-3)
+
 ---
 
 ## Tech stack
@@ -17,6 +20,7 @@ Family meal planner POC. No authentication — single shared ingredient inventor
 | Database | Supabase (PostgreSQL) | client at `src/lib/supabase.ts`, typed via `src/lib/database.types.ts` |
 | AI | Anthropic API (`claude-opus-4-6`) | server-side only, route at `src/app/api/suggestions/route.ts` |
 | Styling | Tailwind CSS v3 | custom `brand` orange palette in `tailwind.config.ts` |
+| Deploy | Vercel | project slug `family-meal`, linked via `.vercel/` |
 
 ---
 
@@ -24,28 +28,37 @@ Family meal planner POC. No authentication — single shared ingredient inventor
 
 ```
 src/
-├── app/                      # Next.js App Router
-│   ├── layout.tsx            # root layout — wraps all pages with <Navigation>
-│   ├── page.tsx              # home — 4 section cards
-│   ├── ingredients/page.tsx  # pantry CRUD (stub)
-│   ├── recipes/page.tsx      # recipe browser/creator (stub)
-│   ├── meal-plan/page.tsx    # weekly calendar (stub)
-│   ├── shopping/page.tsx     # shopping list (stub)
+├── app/                          # Next.js App Router
+│   ├── layout.tsx                # root layout — wraps all pages with <Navigation>
+│   ├── page.tsx                  # home — 4 section cards with live stock counts
+│   ├── ingredients/
+│   │   ├── page.tsx              # pantry CRUD — renders <IngredientList>
+│   │   └── actions.ts            # createIngredient, updateIngredient, deleteIngredient, toggleIngredient
+│   ├── recipes/page.tsx          # stub — "bientôt disponible"
+│   ├── meal-plan/page.tsx        # stub — "bientôt disponible"
+│   ├── shopping/
+│   │   ├── page.tsx              # shopping list — renders <ShoppingList>
+│   │   └── actions.ts            # generateShoppingList, toggleShoppingItem, deleteShoppingItem, syncCheckedToStock
 │   └── api/
 │       └── suggestions/route.ts  # POST → db.ingredients.list() → getSuggestions() → JSON
 ├── components/
-│   └── layout/Navigation.tsx     # top nav with active-link highlight ("use client")
+│   ├── layout/
+│   │   └── Navigation.tsx        # top nav (desktop) + bottom tab bar (mobile), "use client"
+│   ├── ingredients/
+│   │   └── IngredientList.tsx    # full CRUD table with filters, inline forms, stock toggle, "use client"
+│   └── shopping/
+│       └── ShoppingList.tsx      # shopping list with category grouping + sync-to-stock, "use client"
 ├── lib/
-│   ├── repository.ts         # Repository interface + factory (selects mock or supabase)
+│   ├── repository.ts             # Repository interface + factory (selects mock or supabase)
 │   ├── repository/
-│   │   ├── mock.ts           # in-memory implementation, seed data, globalThis singleton
-│   │   └── supabase.ts       # Supabase implementation
-│   ├── ai.ts                 # getSuggestions() — mock hardcoded or real Anthropic call
-│   ├── supabase.ts           # raw Supabase client (used only by repository/supabase.ts)
-│   ├── anthropic.ts          # raw Anthropic client (used only by ai.ts)
-│   └── database.types.ts     # Row/Insert/Update/Relationships types for Supabase client
+│   │   ├── mock.ts               # in-memory implementation, seed data, globalThis singleton
+│   │   └── supabase.ts           # Supabase implementation
+│   ├── ai.ts                     # getSuggestions() — mock hardcoded or real Anthropic call
+│   ├── supabase.ts               # raw Supabase client — lazy singleton via getSupabaseClient()
+│   ├── anthropic.ts              # raw Anthropic client (used only by ai.ts)
+│   └── database.types.ts         # Row/Insert/Update/Relationships types for Supabase client
 └── types/
-    └── index.ts              # domain types: Ingredient, Recipe, MealPlan, ShoppingItem
+    └── index.ts                  # domain types + INGREDIENT_CATEGORIES constant
 ```
 
 **Data flow — any feature:**
@@ -56,6 +69,40 @@ page/component → `db.<entity>.<method>()` from `src/lib/repository.ts` → moc
 
 ---
 
+## Features built
+
+### Ingredients (`/ingredients`)
+- Full CRUD: inline add form, inline edit, delete, stock toggle
+- Category assignment on create/edit (9 categories, see below)
+- Grouped view when "Toutes catégories" filter is active: ingredients grouped by category
+- Stock filter pills: Tous / En stock / Épuisés
+- Category filter pills: one per category actually used in the list
+- "Générer la liste de courses" button (visible when out-of-stock items exist) — redirects to `/shopping` after creation
+- Mobile-first: icon-only edit/delete buttons, collapsible form row (colSpan=3), horizontally scrollable filter pills
+
+### Shopping list (`/shopping`)
+- Generated from out-of-stock ingredients (deduplication: skips items already in list)
+- Category grouping, same 9 categories
+- Check/uncheck items
+- Delete individual items
+- "Valider les achats" button: marks checked items as `in_stock=true` on the ingredient, removes them from the shopping list
+
+### Home (`/`)
+- 4 section cards (Ingrédients, Recettes, Planning, Courses)
+- Live stock badge on the Ingrédients card: shows in_stock / out-of-stock counts
+
+### Navigation
+- Desktop: horizontal top nav with active pill
+- Mobile: fixed bottom tab bar with 5 emoji-labeled tabs
+- Root layout adds `pb-24 md:pb-8` to reserve space for the mobile bottom bar
+
+### AI suggestions (`POST /api/suggestions`)
+- Uses all `in_stock` ingredients from the pantry
+- Returns 3 recipe suggestions (mock or real `claude-opus-4-6`)
+- Requires `ANTHROPIC_API_KEY` on Vercel to activate real mode
+
+---
+
 ## Data model
 
 ### `ingredients`
@@ -63,17 +110,16 @@ page/component → `db.<entity>.<method>()` from `src/lib/repository.ts` → moc
 |---|---|---|
 | id | uuid PK | gen_random_uuid() |
 | name | text | |
-| in_stock | boolean | default true — présent dans le frigo/placard |
+| category | text nullable | CHECK: see 9 categories below |
+| in_stock | boolean | default true |
 | created_at | timestamptz | |
-
-No quantity or unit — the family just tracks whether an ingredient is available or not.
 
 ### `recipes`
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid PK | |
 | title | text | |
-| type | text | enum: adult/child/shared |
+| type | text | CHECK: adult / child / shared |
 | ingredients | jsonb | array of `{ name, quantity, unit }` |
 | steps | jsonb | array of strings |
 | source | text nullable | e.g. "AI", URL, or manual |
@@ -84,7 +130,7 @@ No quantity or unit — the family just tracks whether an ingredient is availabl
 |---|---|---|
 | id | uuid PK | |
 | date | date | |
-| meal_type | text | enum: breakfast/lunch/dinner/snack |
+| meal_type | text | CHECK: breakfast / lunch / dinner / snack |
 | recipe_id | uuid FK | → recipes(id) ON DELETE CASCADE |
 | created_at | timestamptz | |
 | UNIQUE | (date, meal_type) | one recipe per slot |
@@ -93,26 +139,46 @@ No quantity or unit — the family just tracks whether an ingredient is availabl
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid PK | |
+| ingredient_id | uuid FK nullable | → ingredients(id) ON DELETE SET NULL |
 | name | text | |
-| quantity | numeric(10,2) | ≥ 0 |
-| unit | text | same enum as ingredients |
+| category | text nullable | CHECK: same 9 categories as ingredients |
 | checked | boolean | default false |
 | created_at | timestamptz | |
+
+Note: `quantity` and `unit` columns were removed in migration `002_fix_shopping_items.sql` — the app does not track quantities.
+
+### Ingredient categories
+
+| Key | Label |
+|---|---|
+| `fruits-legumes` | Fruits & légumes |
+| `viandes-poissons` | Viandes & poissons |
+| `produits-laitiers` | Produits laitiers & œufs |
+| `epicerie-seche` | Épicerie sèche (inclut conserves, légumineuses, pâtes…) |
+| `condiments-sauces` | Condiments & sauces (inclut sauces cuisinées, ketchup, moutarde…) |
+| `epices-herbes` | Épices & herbes |
+| `boulangerie` | Boulangerie |
+| `boissons` | Boissons |
+| `surgeles` | Surgelés |
 
 ---
 
 ## Key files
 
-- `src/types/index.ts` — domain types (`Ingredient`, `Recipe`, `MealPlan`, `ShoppingItem`, `Unit`, `RecipeType`, `MealType`)
-- `src/lib/repository.ts` — `Repository` interface + `db` export (the entry point for all data access)
-- `src/lib/repository/mock.ts` — in-memory store with seed data
+- `src/types/index.ts` — domain types + `INGREDIENT_CATEGORIES` constant
+- `src/lib/repository.ts` — `Repository` interface + `db` export (entry point for all data access)
+- `src/lib/repository/mock.ts` — in-memory store with seed data (6 ingredients, 3 recipes, 2 meal plans, 2 shopping items)
 - `src/lib/repository/supabase.ts` — Supabase implementation
 - `src/lib/ai.ts` — `getSuggestions()` (mock or real)
-- `src/lib/database.types.ts` — Supabase Row/Insert/Update/Relationships types (keep in sync with migrations)
-- `src/lib/supabase.ts` — raw Supabase client (internal, not used directly by features)
-- `src/lib/anthropic.ts` — raw Anthropic client (internal, not used directly by features)
+- `src/lib/database.types.ts` — Supabase Row/Insert/Update types (keep in sync with migrations)
+- `src/lib/supabase.ts` — raw Supabase client, lazy singleton via `getSupabaseClient()`
+- `src/lib/anthropic.ts` — raw Anthropic client (internal)
 - `src/app/api/suggestions/route.ts` — AI suggestions API route
-- `supabase/migrations/001_initial_schema.sql` — initial schema with CHECK constraints
+- `src/app/ingredients/actions.ts` — ingredient server actions
+- `src/app/shopping/actions.ts` — shopping list server actions
+- `supabase/migrations/001_initial_schema.sql` — initial schema
+- `supabase/migrations/002_fix_shopping_items.sql` — drops quantity/unit, adds ingredient_id + category
+- `.env.local.example` — template for environment variables
 - `.env.mock` — one-liner to enable mock mode (`cp .env.mock .env.local`)
 
 ---
@@ -153,6 +219,12 @@ To switch to real services, set all three vars in `.env.local` and remove `NEXT_
 
 ---
 
+## Workflow
+
+- **Never commit** unless the user explicitly asks for it.
+
+---
+
 ## Conventions
 
 - Env vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `ANTHROPIC_API_KEY` (copy `.env.local.example` → `.env.local`)
@@ -161,3 +233,5 @@ To switch to real services, set all three vars in `.env.local` and remove `NEXT_
 - AI calls are always server-side (API routes), never in Client Components
 - Always update `src/lib/database.types.ts` when the SQL schema changes
 - `source` on `Recipe` is `string | null` (not `undefined`) to match the DB nullable column
+- Server actions that navigate after writes use `redirect()` from `next/navigation` (not `router.push` from the client) to guarantee navigation only happens after all DB writes complete
+- Navigation between pages from server actions: use `redirect()` — never `router.push()` from a client callback wrapping a server action

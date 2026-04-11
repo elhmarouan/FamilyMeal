@@ -350,10 +350,10 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
                   if (rows.length === 0) return null;
                   return (
                     <React.Fragment key={cat}>
-                      <tr className="border-t border-gray-100 bg-gray-50">
+                      <tr className="border-t border-brand-100 bg-brand-50">
                         <td
                           colSpan={3}
-                          className="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide"
+                          className="px-4 py-2 text-xs font-semibold text-brand-700 uppercase tracking-wide"
                         >
                           {INGREDIENT_CATEGORIES[cat]}
                         </td>
@@ -367,10 +367,10 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
                   if (rows.length === 0) return null;
                   return (
                     <React.Fragment key="uncategorized">
-                      <tr className="border-t border-gray-100 bg-gray-50">
+                      <tr className="border-t border-brand-100 bg-brand-50">
                         <td
                           colSpan={3}
-                          className="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide italic"
+                          className="px-4 py-2 text-xs font-semibold text-brand-400 uppercase tracking-wide italic"
                         >
                           Sans catégorie
                         </td>

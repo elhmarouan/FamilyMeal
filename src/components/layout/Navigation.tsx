@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -19,7 +20,10 @@ export default function Navigation() {
       {/* ── Desktop top nav ─────────────────────────────────────────────── */}
       <nav className="hidden md:block bg-white border-b border-gray-200">
         <div className="max-w-5xl mx-auto px-4 flex items-center gap-1 h-14">
-          <span className="font-bold text-brand-600 mr-4">FamilyMeal</span>
+          <div className="flex items-center gap-2 mr-4">
+            <Image src="/app-icon-preview.svg" alt="FamilyMeal" width={28} height={28} className="rounded-md" />
+            <span className="font-bold text-brand-600">FamilyMeal</span>
+          </div>
           {links.map((link) => (
             <Link
               key={link.href}
@@ -38,7 +42,8 @@ export default function Navigation() {
 
       {/* ── Mobile top bar (logo only) ──────────────────────────────────── */}
       <nav className="md:hidden bg-white border-b border-gray-200">
-        <div className="px-4 h-12 flex items-center">
+        <div className="px-4 h-12 flex items-center gap-2">
+          <Image src="/app-icon-preview.svg" alt="FamilyMeal" width={24} height={24} className="rounded-md" />
           <span className="font-bold text-brand-600">FamilyMeal</span>
         </div>
       </nav>

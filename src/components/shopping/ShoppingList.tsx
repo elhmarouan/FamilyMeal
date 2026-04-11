@@ -58,15 +58,17 @@ function ShoppingRow({
           </span>
         </button>
       </td>
-      {/* Delete — × on mobile, "Supprimer" on desktop */}
       <td className="pr-4 pl-2 text-right">
         <button
           onClick={onDelete}
           disabled={disabled}
-          className="text-gray-300 hover:text-red-500 disabled:opacity-40"
+          title="Supprimer"
+          className="p-1.5 rounded text-gray-400 hover:text-red-500 hover:bg-red-50 disabled:opacity-40 transition-colors"
         >
-          <span className="sm:hidden text-2xl font-light leading-none">×</span>
-          <span className="hidden sm:inline text-sm">Supprimer</span>
+          <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+            <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+          </svg>
+          <span className="sr-only">Supprimer</span>
         </button>
       </td>
     </tr>
@@ -194,8 +196,8 @@ export default function ShoppingList({ items }: { items: ShoppingItem[] }) {
                   if (rows.length === 0) return null;
                   return (
                     <React.Fragment key={cat}>
-                      <tr className="border-t border-gray-100 bg-gray-50">
-                        <td colSpan={2} className="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                      <tr className="border-t border-brand-100 bg-brand-50">
+                        <td colSpan={2} className="px-4 py-2 text-xs font-semibold text-brand-700 uppercase tracking-wide">
                           {INGREDIENT_CATEGORIES[cat]}
                         </td>
                       </tr>
@@ -208,8 +210,8 @@ export default function ShoppingList({ items }: { items: ShoppingItem[] }) {
                   if (rows.length === 0) return null;
                   return (
                     <React.Fragment key="uncategorized">
-                      <tr className="border-t border-gray-100 bg-gray-50">
-                        <td colSpan={2} className="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide italic">
+                      <tr className="border-t border-brand-100 bg-brand-50">
+                        <td colSpan={2} className="px-4 py-2 text-xs font-semibold text-brand-400 uppercase tracking-wide italic">
                           Sans catégorie
                         </td>
                       </tr>
