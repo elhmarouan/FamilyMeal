@@ -34,10 +34,14 @@ create table if not exists public.meal_plans (
 
 -- Shopping list
 create table if not exists public.shopping_items (
-  id         uuid primary key default gen_random_uuid(),
-  name       text not null,
-  quantity   numeric(10, 2) not null check (quantity >= 0),
-  unit       text not null check (unit in ('g','kg','ml','l','tsp','tbsp','cup','piece','bunch')),
-  checked    boolean not null default false,
-  created_at timestamptz not null default now()
+  id            uuid primary key default gen_random_uuid(),
+  ingredient_id uuid references public.ingredients(id) on delete set null,
+  name          text not null,
+  category      text check (category in (
+                  'fruits-legumes','viandes-poissons','produits-laitiers',
+                  'epicerie-seche','condiments-sauces','epices-herbes',
+                  'boulangerie','boissons','surgeles'
+                )),
+  checked       boolean not null default false,
+  created_at    timestamptz not null default now()
 );
