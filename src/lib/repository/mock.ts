@@ -96,9 +96,8 @@ function initStore(): MockStore {
   ];
 
   const shoppingItems: ShoppingItem[] = [
-    { id: "si-1", name: "Ail", quantity: 1, unit: "bunch", checked: false, created_at: now },
-    { id: "si-2", name: "Parmesan", quantity: 100, unit: "g", checked: false, created_at: now },
-    { id: "si-3", name: "Carottes", quantity: 500, unit: "g", checked: true, created_at: now },
+    { id: "si-1", ingredient_id: "ing-3", name: "Escalope de poulet", category: "viandes-poissons", checked: false, created_at: now },
+    { id: "si-2", ingredient_id: "ing-6", name: "Lait", category: "produits-laitiers", checked: false, created_at: now },
   ];
 
   return { ingredients, recipes, mealPlans, shoppingItems };
@@ -187,6 +186,8 @@ export const mockRepository: Repository = {
     async create(data) {
       const item: ShoppingItem = {
         id: uuid(),
+        ingredient_id: null,
+        category: null,
         checked: false,
         created_at: new Date().toISOString(),
         ...data,

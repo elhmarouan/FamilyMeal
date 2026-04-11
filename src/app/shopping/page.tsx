@@ -1,8 +1,13 @@
-export default function ShoppingPage() {
+import { db } from "@/lib/repository";
+import ShoppingList from "@/components/shopping/ShoppingList";
+
+export default async function ShoppingPage() {
+  const items = await db.shoppingItems.list();
+
   return (
     <div>
       <h1 className="text-2xl font-bold text-gray-900 mb-6">Liste de courses</h1>
-      <p className="text-gray-500">La liste de courses arrive bientôt.</p>
+      <ShoppingList items={items} />
     </div>
   );
 }

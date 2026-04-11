@@ -1,4 +1,4 @@
-import type { IngredientCategory, MealType, RecipeIngredient, RecipeType, Unit } from "@/types";
+import type { IngredientCategory, MealType, RecipeIngredient, RecipeType } from "@/types";
 
 export interface Database {
   public: {
@@ -91,29 +91,36 @@ export interface Database {
       shopping_items: {
         Row: {
           id: string;
+          ingredient_id: string | null;
           name: string;
-          quantity: number;
-          unit: Unit;
+          category: IngredientCategory | null;
           checked: boolean;
           created_at: string;
         };
         Insert: {
           id?: string;
+          ingredient_id?: string | null;
           name: string;
-          quantity: number;
-          unit: Unit;
+          category?: IngredientCategory | null;
           checked?: boolean;
           created_at?: string;
         };
         Update: {
           id?: string;
+          ingredient_id?: string | null;
           name?: string;
-          quantity?: number;
-          unit?: Unit;
+          category?: IngredientCategory | null;
           checked?: boolean;
           created_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "shopping_items_ingredient_id_fkey";
+            columns: ["ingredient_id"];
+            referencedRelation: "ingredients";
+            referencedColumns: ["id"];
+          },
+        ];
       };
     };
     Views: Record<string, never>;

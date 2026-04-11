@@ -7,9 +7,11 @@ import {
   toggleIngredient,
   updateIngredient,
 } from "@/app/ingredients/actions";
+import { generateShoppingList } from "@/app/shopping/actions";
 import type { Ingredient, IngredientCategory } from "@/types";
 import { INGREDIENT_CATEGORIES } from "@/types";
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 
 // ─── Category select ──────────────────────────────────────────────────────────
 
@@ -151,6 +153,7 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
   const [activeFilter, setActiveFilter] = useState<IngredientCategory | "tous">("tous");
   const [stockFilter, setStockFilter] = useState<StockFilter>("tous");
   const [isPending, startTransition] = useTransition();
+  const router = useRouter();
 
   const usedCategories = (Object.keys(INGREDIENT_CATEGORIES) as IngredientCategory[]).filter(
     (cat) => ingredients.some((i) => i.category === cat)
@@ -229,13 +232,27 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
           </span>
         </p>
         {!adding && (
-          <button
-            onClick={() => { setAdding(true); setEditingId(null); setActiveFilter("tous"); setStockFilter("tous"); }}
-            disabled={isPending}
-            className="text-sm font-medium text-brand-600 hover:text-brand-800 disabled:opacity-40"
-          >
-            + Ajouter un ingrédient
-          </button>
+          <div className="flex items-center gap-3">
+            {outOfStock > 0 && (
+              <button
+                onClick={() => startTransition(async () => {
+                  await generateShoppingList();
+                  router.push("/shopping");
+                })}
+                disabled={isPending}
+                className="text-sm text-gray-500 hover:text-brand-600 disabled:opacity-40"
+              >
+                🛒 Générer la liste de courses
+              </button>
+            )}
+            <button
+              onClick={() => { setAdding(true); setEditingId(null); setActiveFilter("tous"); setStockFilter("tous"); }}
+              disabled={isPending}
+              className="text-sm font-medium text-brand-600 hover:text-brand-800 disabled:opacity-40"
+            >
+              + Ajouter un ingrédient
+            </button>
+          </div>
         )}
       </div>
 

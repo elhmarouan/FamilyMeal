@@ -71,9 +71,9 @@ export interface MealPlan {
 
 export interface ShoppingItem {
   id: string;
+  ingredient_id: string | null;
   name: string;
-  quantity: number;
-  unit: Unit;
+  category: IngredientCategory | null;
   checked: boolean;
   created_at: string;
 }
