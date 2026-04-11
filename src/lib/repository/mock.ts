@@ -1,0 +1,208 @@
+import type { Ingredient, MealPlan, Recipe, ShoppingItem } from "@/types";
+import type { Repository } from "../repository";
+
+// ─── Persistent in-process store ─────────────────────────────────────────────
+// Uses globalThis so data survives Next.js hot-module reloads in dev.
+
+interface MockStore {
+  ingredients: Ingredient[];
+  recipes: Recipe[];
+  mealPlans: MealPlan[];
+  shoppingItems: ShoppingItem[];
+}
+
+const g = globalThis as typeof globalThis & { __mockStore?: MockStore };
+
+function initStore(): MockStore {
+  const now = new Date().toISOString();
+
+  const ingredients: Ingredient[] = [
+    { id: "ing-1", name: "Pâtes", in_stock: true, created_at: now },
+    { id: "ing-2", name: "Tomates", in_stock: true, created_at: now },
+    { id: "ing-3", name: "Escalope de poulet", in_stock: false, created_at: now },
+    { id: "ing-4", name: "Huile d'olive", in_stock: true, created_at: now },
+    { id: "ing-5", name: "Œufs", in_stock: true, created_at: now },
+    { id: "ing-6", name: "Lait", in_stock: false, created_at: now },
+  ];
+
+  const recipes: Recipe[] = [
+    {
+      id: "rec-1",
+      title: "Pâtes bolognaise",
+      type: "shared",
+      ingredients: [
+        { name: "Pâtes", quantity: 200, unit: "g" },
+        { name: "Tomates", quantity: 2, unit: "piece" },
+        { name: "Huile d'olive", quantity: 2, unit: "tbsp" },
+      ],
+      steps: [
+        "Faire bouillir de l'eau salée et cuire les pâtes al dente.",
+        "Faire revenir les tomates coupées en dés dans l'huile d'olive 10 min.",
+        "Mélanger la sauce avec les pâtes égouttées et servir.",
+      ],
+      source: "mock",
+      created_at: now,
+    },
+    {
+      id: "rec-2",
+      title: "Œufs brouillés",
+      type: "child",
+      ingredients: [
+        { name: "Œufs", quantity: 3, unit: "piece" },
+        { name: "Lait", quantity: 50, unit: "ml" },
+      ],
+      steps: [
+        "Battre les œufs avec le lait, le sel et le poivre.",
+        "Cuire à feu doux en remuant doucement jusqu'à prise.",
+      ],
+      source: "mock",
+      created_at: now,
+    },
+    {
+      id: "rec-3",
+      title: "Poulet grillé",
+      type: "adult",
+      ingredients: [
+        { name: "Escalope de poulet", quantity: 300, unit: "g" },
+        { name: "Huile d'olive", quantity: 1, unit: "tbsp" },
+      ],
+      steps: [
+        "Mariner le poulet dans l'huile d'olive, sel, poivre et ail 30 min.",
+        "Griller 6 min de chaque côté à feu moyen-vif.",
+      ],
+      source: "mock",
+      created_at: now,
+    },
+  ];
+
+  const today = new Date().toISOString().split("T")[0];
+  const mealPlans: MealPlan[] = [
+    {
+      id: "mp-1",
+      date: today,
+      meal_type: "lunch",
+      recipe_id: "rec-1",
+      recipe: recipes[0],
+      created_at: now,
+    },
+    {
+      id: "mp-2",
+      date: today,
+      meal_type: "breakfast",
+      recipe_id: "rec-2",
+      recipe: recipes[1],
+      created_at: now,
+    },
+  ];
+
+  const shoppingItems: ShoppingItem[] = [
+    { id: "si-1", name: "Ail", quantity: 1, unit: "bunch", checked: false, created_at: now },
+    { id: "si-2", name: "Parmesan", quantity: 100, unit: "g", checked: false, created_at: now },
+    { id: "si-3", name: "Carottes", quantity: 500, unit: "g", checked: true, created_at: now },
+  ];
+
+  return { ingredients, recipes, mealPlans, shoppingItems };
+}
+
+function getStore(): MockStore {
+  if (!g.__mockStore) g.__mockStore = initStore();
+  return g.__mockStore;
+}
+
+function uuid(): string {
+  return crypto.randomUUID();
+}
+
+// ─── Mock implementation ──────────────────────────────────────────────────────
+
+export const mockRepository: Repository = {
+  ingredients: {
+    async list() {
+      return [...getStore().ingredients];
+    },
+    async create(data) {
+      const item: Ingredient = {
+        id: uuid(),
+        in_stock: true,
+        created_at: new Date().toISOString(),
+        ...data,
+      };
+      getStore().ingredients.push(item);
+      return item;
+    },
+    async update(id, data) {
+      const store = getStore();
+      const idx = store.ingredients.findIndex((i) => i.id === id);
+      if (idx === -1) throw new Error(`Ingrédient ${id} introuvable`);
+      store.ingredients[idx] = { ...store.ingredients[idx], ...data };
+      return store.ingredients[idx];
+    },
+    async delete(id) {
+      const store = getStore();
+      store.ingredients = store.ingredients.filter((i) => i.id !== id);
+    },
+  },
+
+  recipes: {
+    async list() {
+      return [...getStore().recipes];
+    },
+    async get(id) {
+      return getStore().recipes.find((r) => r.id === id) ?? null;
+    },
+    async create(data) {
+      const item: Recipe = { id: uuid(), created_at: new Date().toISOString(), ...data };
+      getStore().recipes.push(item);
+      return item;
+    },
+    async delete(id) {
+      const store = getStore();
+      store.recipes = store.recipes.filter((r) => r.id !== id);
+      store.mealPlans = store.mealPlans.filter((m) => m.recipe_id !== id);
+    },
+  },
+
+  mealPlans: {
+    async list(start, end) {
+      return getStore().mealPlans.filter((m) => m.date >= start && m.date <= end);
+    },
+    async create(data) {
+      const store = getStore();
+      const recipe = store.recipes.find((r) => r.id === data.recipe_id) ?? undefined;
+      const item: MealPlan = { id: uuid(), created_at: new Date().toISOString(), recipe, ...data };
+      store.mealPlans.push(item);
+      return item;
+    },
+    async delete(id) {
+      const store = getStore();
+      store.mealPlans = store.mealPlans.filter((m) => m.id !== id);
+    },
+  },
+
+  shoppingItems: {
+    async list() {
+      return [...getStore().shoppingItems];
+    },
+    async create(data) {
+      const item: ShoppingItem = {
+        id: uuid(),
+        checked: false,
+        created_at: new Date().toISOString(),
+        ...data,
+      };
+      getStore().shoppingItems.push(item);
+      return item;
+    },
+    async update(id, data) {
+      const store = getStore();
+      const idx = store.shoppingItems.findIndex((i) => i.id === id);
+      if (idx === -1) throw new Error(`Article ${id} introuvable`);
+      store.shoppingItems[idx] = { ...store.shoppingItems[idx], ...data };
+      return store.shoppingItems[idx];
+    },
+    async delete(id) {
+      const store = getStore();
+      store.shoppingItems = store.shoppingItems.filter((i) => i.id !== id);
+    },
+  },
+};
