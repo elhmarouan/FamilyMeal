@@ -11,7 +11,6 @@ import { generateShoppingList } from "@/app/shopping/actions";
 import type { Ingredient, IngredientCategory } from "@/types";
 import { INGREDIENT_CATEGORIES } from "@/types";
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 
 // ─── Category select ──────────────────────────────────────────────────────────
 
@@ -164,7 +163,6 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
   const [activeFilter, setActiveFilter] = useState<IngredientCategory | "tous">("tous");
   const [stockFilter, setStockFilter] = useState<StockFilter>("tous");
   const [isPending, startTransition] = useTransition();
-  const router = useRouter();
 
   const usedCategories = (Object.keys(INGREDIENT_CATEGORIES) as IngredientCategory[]).filter(
     (cat) => ingredients.some((i) => i.category === cat)
@@ -246,10 +244,7 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
           <div className="flex items-center gap-3">
             {outOfStock > 0 && (
               <button
-                onClick={() => startTransition(async () => {
-                  await generateShoppingList();
-                  router.push("/shopping");
-                })}
+                onClick={() => startTransition(generateShoppingList)}
                 disabled={isPending}
                 className="text-sm text-gray-500 hover:text-brand-600 disabled:opacity-40"
               >

@@ -2,6 +2,7 @@
 
 import { db } from "@/lib/repository";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 export async function generateShoppingList() {
   const [ingredients, existing] = await Promise.all([
@@ -27,7 +28,7 @@ export async function generateShoppingList() {
     )
   );
 
-  revalidatePath("/shopping");
+  redirect("/shopping");
 }
 
 export async function toggleShoppingItem(id: string, checked: boolean) {
