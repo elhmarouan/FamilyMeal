@@ -1,7 +1,12 @@
--- Ingredients: shared pantry — just a name and whether it's available
+-- Ingredients: shared pantry — name, category, and whether it's available
 create table if not exists public.ingredients (
   id         uuid primary key default gen_random_uuid(),
   name       text not null,
+  category   text check (category in (
+               'fruits-legumes','viandes-poissons','produits-laitiers',
+               'epicerie-seche','condiments-sauces','epices-herbes',
+               'boulangerie','boissons','surgeles'
+             )),
   in_stock   boolean not null default true,
   created_at timestamptz not null default now()
 );

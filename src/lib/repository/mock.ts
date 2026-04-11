@@ -17,12 +17,12 @@ function initStore(): MockStore {
   const now = new Date().toISOString();
 
   const ingredients: Ingredient[] = [
-    { id: "ing-1", name: "Pâtes", in_stock: true, created_at: now },
-    { id: "ing-2", name: "Tomates", in_stock: true, created_at: now },
-    { id: "ing-3", name: "Escalope de poulet", in_stock: false, created_at: now },
-    { id: "ing-4", name: "Huile d'olive", in_stock: true, created_at: now },
-    { id: "ing-5", name: "Œufs", in_stock: true, created_at: now },
-    { id: "ing-6", name: "Lait", in_stock: false, created_at: now },
+    { id: "ing-1", name: "Pâtes", category: "epicerie-seche", in_stock: true, created_at: now },
+    { id: "ing-2", name: "Tomates", category: "fruits-legumes", in_stock: true, created_at: now },
+    { id: "ing-3", name: "Escalope de poulet", category: "viandes-poissons", in_stock: false, created_at: now },
+    { id: "ing-4", name: "Huile d'olive", category: "condiments-sauces", in_stock: true, created_at: now },
+    { id: "ing-5", name: "Œufs", category: "produits-laitiers", in_stock: true, created_at: now },
+    { id: "ing-6", name: "Lait", category: "produits-laitiers", in_stock: false, created_at: now },
   ];
 
   const recipes: Recipe[] = [
@@ -123,6 +123,7 @@ export const mockRepository: Repository = {
     async create(data) {
       const item: Ingredient = {
         id: uuid(),
+        category: null,
         in_stock: true,
         created_at: new Date().toISOString(),
         ...data,

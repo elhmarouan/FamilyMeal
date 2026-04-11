@@ -1,56 +1,87 @@
 "use client";
 
+import React from "react";
 import {
   createIngredient,
   deleteIngredient,
   toggleIngredient,
   updateIngredient,
 } from "@/app/ingredients/actions";
-import type { Ingredient } from "@/types";
+import type { Ingredient, IngredientCategory } from "@/types";
+import { INGREDIENT_CATEGORIES } from "@/types";
 import { useState, useTransition } from "react";
 
-// ─── Inline add/edit form ─────────────────────────────────────────────────────
+// ─── Category select ──────────────────────────────────────────────────────────
+
+function CategorySelect({
+  value,
+  onChange,
+}: {
+  value: IngredientCategory | "";
+  onChange: (v: IngredientCategory | "") => void;
+}) {
+  return (
+    <select
+      className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-brand-400 text-gray-600"
+      value={value}
+      onChange={(e) => onChange(e.target.value as IngredientCategory | "")}
+    >
+      <option value="">— Catégorie —</option>
+      {(Object.entries(INGREDIENT_CATEGORIES) as [IngredientCategory, string][]).map(
+        ([key, label]) => (
+          <option key={key} value={key}>
+            {label}
+          </option>
+        )
+      )}
+    </select>
+  );
+}
+
+// ─── Inline add/edit form row ─────────────────────────────────────────────────
 
 function FormRow({
-  initial = "",
+  initial,
   onSave,
   onCancel,
   disabled,
 }: {
-  initial?: string;
-  onSave: (name: string) => void;
+  initial?: { name: string; category: IngredientCategory | "" };
+  onSave: (name: string, category: IngredientCategory | "") => void;
   onCancel: () => void;
   disabled: boolean;
 }) {
-  const [name, setName] = useState(initial);
+  const [name, setName] = useState(initial?.name ?? "");
+  const [category, setCategory] = useState<IngredientCategory | "">(initial?.category ?? "");
 
   return (
     <tr className="bg-brand-50">
-      <td className="px-4 py-2" colSpan={2}>
-        <input
-          autoFocus
-          className="w-full border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-brand-400"
-          placeholder="ex : Tomates cerises"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && name.trim()) onSave(name.trim());
-            if (e.key === "Escape") onCancel();
-          }}
-        />
+      <td className="px-4 py-2">
+        <div className="flex gap-2">
+          <input
+            autoFocus
+            className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-brand-400"
+            placeholder="ex : Tomates cerises"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && name.trim()) onSave(name.trim(), category);
+              if (e.key === "Escape") onCancel();
+            }}
+          />
+          <CategorySelect value={category} onChange={setCategory} />
+        </div>
       </td>
+      <td className="px-4 py-2" />
       <td className="px-4 py-2 whitespace-nowrap">
         <button
-          onClick={() => onSave(name.trim())}
+          onClick={() => onSave(name.trim(), category)}
           disabled={disabled || !name.trim()}
           className="text-sm font-medium text-brand-600 hover:text-brand-800 disabled:opacity-40 mr-3"
         >
           Enregistrer
         </button>
-        <button
-          onClick={onCancel}
-          className="text-sm text-gray-400 hover:text-gray-600"
-        >
+        <button onClick={onCancel} className="text-sm text-gray-400 hover:text-gray-600">
           Annuler
         </button>
       </td>
@@ -58,7 +89,7 @@ function FormRow({
   );
 }
 
-// ─── Single row ───────────────────────────────────────────────────────────────
+// ─── Single ingredient row ────────────────────────────────────────────────────
 
 function IngredientRow({
   ingredient,
@@ -83,10 +114,10 @@ function IngredientRow({
           className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-full transition-colors disabled:opacity-40 ${
             ingredient.in_stock
               ? "bg-green-100 text-green-700 hover:bg-green-200"
-              : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+              : "bg-red-50 text-red-500 hover:bg-red-100"
           }`}
         >
-          <span className={`w-1.5 h-1.5 rounded-full ${ingredient.in_stock ? "bg-green-500" : "bg-gray-400"}`} />
+          <span className={`w-1.5 h-1.5 rounded-full ${ingredient.in_stock ? "bg-green-500" : "bg-red-400"}`} />
           {ingredient.in_stock ? "En stock" : "Épuisé"}
         </button>
       </td>
@@ -110,52 +141,96 @@ function IngredientRow({
   );
 }
 
-// ─── Main list ────────────────────────────────────────────────────────────────
+// ─── Main component ───────────────────────────────────────────────────────────
+
+type StockFilter = "tous" | "en-stock" | "epuise";
 
 export default function IngredientList({ ingredients }: { ingredients: Ingredient[] }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<IngredientCategory | "tous">("tous");
+  const [stockFilter, setStockFilter] = useState<StockFilter>("tous");
   const [isPending, startTransition] = useTransition();
 
-  function handleAdd(name: string) {
+  const usedCategories = (Object.keys(INGREDIENT_CATEGORIES) as IngredientCategory[]).filter(
+    (cat) => ingredients.some((i) => i.category === cat)
+  );
+  const uncategorized = ingredients.filter((i) => i.category === null);
+
+  function applyStockFilter(list: Ingredient[]): Ingredient[] {
+    if (stockFilter === "en-stock") return list.filter((i) => i.in_stock);
+    if (stockFilter === "epuise") return list.filter((i) => !i.in_stock);
+    return list;
+  }
+
+  const isGrouped = activeFilter === "tous" && usedCategories.length > 0;
+  const filtered = applyStockFilter(
+    activeFilter === "tous"
+      ? ingredients
+      : ingredients.filter((i) => i.category === activeFilter)
+  );
+
+  function handleAdd(name: string, category: IngredientCategory | "") {
     const fd = new FormData();
     fd.set("name", name);
+    if (category) fd.set("category", category);
     startTransition(async () => {
       await createIngredient(fd);
       setAdding(false);
     });
   }
 
-  function handleUpdate(id: string, name: string) {
+  function handleUpdate(id: string, name: string, category: IngredientCategory | "") {
     const fd = new FormData();
     fd.set("name", name);
+    if (category) fd.set("category", category);
     startTransition(async () => {
       await updateIngredient(id, fd);
       setEditingId(null);
     });
   }
 
-  function handleToggle(id: string, in_stock: boolean) {
-    startTransition(() => toggleIngredient(id, in_stock));
-  }
+  const inStock = ingredients.filter((i) => i.in_stock).length;
+  const outOfStock = ingredients.filter((i) => !i.in_stock).length;
 
-  function handleDelete(id: string) {
-    startTransition(() => deleteIngredient(id));
+  function renderRow(ingredient: Ingredient) {
+    if (editingId === ingredient.id) {
+      return (
+        <FormRow
+          key={ingredient.id}
+          initial={{ name: ingredient.name, category: ingredient.category ?? "" }}
+          onSave={(name, cat) => handleUpdate(ingredient.id, name, cat)}
+          onCancel={() => setEditingId(null)}
+          disabled={isPending}
+        />
+      );
+    }
+    return (
+      <IngredientRow
+        key={ingredient.id}
+        ingredient={ingredient}
+        onEdit={() => { setEditingId(ingredient.id); setAdding(false); }}
+        onDelete={() => startTransition(() => deleteIngredient(ingredient.id))}
+        onToggle={(val) => startTransition(() => toggleIngredient(ingredient.id, val))}
+        disabled={isPending}
+      />
+    );
   }
-
-  const inStock = ingredients.filter((i) => i.in_stock);
-  const outOfStock = ingredients.filter((i) => !i.in_stock);
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-        <span className="text-sm text-gray-500">
-          {inStock.length} en stock · {outOfStock.length} épuisé{outOfStock.length !== 1 ? "s" : ""}
-        </span>
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-gray-500">
+          <span className="text-green-600 font-medium">{inStock} en stock</span>
+          <span className="text-gray-300 mx-2">·</span>
+          <span className={`font-medium ${outOfStock > 0 ? "text-red-500" : "text-gray-400"}`}>
+            {outOfStock} épuisé{outOfStock !== 1 ? "s" : ""}
+          </span>
+        </p>
         {!adding && (
           <button
-            onClick={() => { setAdding(true); setEditingId(null); }}
+            onClick={() => { setAdding(true); setEditingId(null); setActiveFilter("tous"); setStockFilter("tous"); }}
             disabled={isPending}
             className="text-sm font-medium text-brand-600 hover:text-brand-800 disabled:opacity-40"
           >
@@ -164,52 +239,139 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
         )}
       </div>
 
-      {/* Table */}
-      <table className="w-full">
-        <thead className="bg-gray-50">
-          <tr>
-            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">Ingrédient</th>
-            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">Disponibilité</th>
-            <th className="px-4 py-2" />
-          </tr>
-        </thead>
-        <tbody>
-          {adding && (
-            <FormRow
-              onSave={handleAdd}
-              onCancel={() => setAdding(false)}
-              disabled={isPending}
-            />
-          )}
-          {ingredients.length === 0 && !adding && (
+      {/* Filter pills */}
+      {ingredients.length > 0 && (
+        <div className="space-y-2">
+          {/* Stock filter */}
+          <div className="flex flex-wrap gap-2">
+            {(["tous", "en-stock", "epuise"] as StockFilter[]).map((val) => (
+              <button
+                key={val}
+                onClick={() => setStockFilter(val)}
+                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                  stockFilter === val
+                    ? val === "en-stock"
+                      ? "bg-green-600 text-white"
+                      : val === "epuise"
+                      ? "bg-red-500 text-white"
+                      : "bg-gray-700 text-white"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                }`}
+              >
+                {val === "tous" ? "Tous" : val === "en-stock" ? "En stock" : "Épuisés"}
+              </button>
+            ))}
+          </div>
+
+          {/* Category filter */}
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setActiveFilter("tous")}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                activeFilter === "tous"
+                  ? "bg-brand-600 text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
+            >
+              Toutes catégories
+            </button>
+            {usedCategories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveFilter(cat)}
+                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                  activeFilter === cat
+                    ? "bg-brand-600 text-white"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                }`}
+              >
+                {INGREDIENT_CATEGORIES[cat]}
+              </button>
+            ))}
+            {uncategorized.length > 0 && (
+              <button
+                onClick={() => setActiveFilter("tous")}
+                className="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-400 cursor-default"
+              >
+                {uncategorized.length} sans catégorie
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Single table — columns always aligned */}
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <table className="w-full">
+          <thead className="bg-gray-50">
             <tr>
-              <td colSpan={3} className="px-4 py-8 text-center text-sm text-gray-400">
-                Aucun ingrédient pour l&apos;instant. Ajoutez-en un ci-dessus.
-              </td>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">Ingrédient</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide w-36">Disponibilité</th>
+              <th className="px-4 py-2 w-32" />
             </tr>
-          )}
-          {ingredients.map((ingredient) =>
-            editingId === ingredient.id ? (
+          </thead>
+          <tbody>
+            {adding && (
               <FormRow
-                key={ingredient.id}
-                initial={ingredient.name}
-                onSave={(name) => handleUpdate(ingredient.id, name)}
-                onCancel={() => setEditingId(null)}
+                onSave={handleAdd}
+                onCancel={() => setAdding(false)}
                 disabled={isPending}
               />
+            )}
+
+            {isGrouped ? (
+              // ── Grouped view ──────────────────────────────────────────────
+              <>
+                {usedCategories.map((cat) => {
+                  const rows = applyStockFilter(ingredients.filter((i) => i.category === cat));
+                  if (rows.length === 0) return null;
+                  return (
+                    <React.Fragment key={cat}>
+                      <tr className="border-t border-gray-100 bg-gray-50">
+                        <td
+                          colSpan={3}
+                          className="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide"
+                        >
+                          {INGREDIENT_CATEGORIES[cat]}
+                        </td>
+                      </tr>
+                      {rows.map((i) => renderRow(i))}
+                    </React.Fragment>
+                  );
+                })}
+                {(() => {
+                  const rows = applyStockFilter(uncategorized);
+                  if (rows.length === 0) return null;
+                  return (
+                    <React.Fragment key="uncategorized">
+                      <tr className="border-t border-gray-100 bg-gray-50">
+                        <td
+                          colSpan={3}
+                          className="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide italic"
+                        >
+                          Sans catégorie
+                        </td>
+                      </tr>
+                      {rows.map((i) => renderRow(i))}
+                    </React.Fragment>
+                  );
+                })()}
+              </>
             ) : (
-              <IngredientRow
-                key={ingredient.id}
-                ingredient={ingredient}
-                onEdit={() => { setEditingId(ingredient.id); setAdding(false); }}
-                onDelete={() => handleDelete(ingredient.id)}
-                onToggle={(val) => handleToggle(ingredient.id, val)}
-                disabled={isPending}
-              />
-            )
-          )}
-        </tbody>
-      </table>
+              // ── Flat / filtered view ──────────────────────────────────────
+              filtered.map((i) => renderRow(i))
+            )}
+
+            {ingredients.length === 0 && !adding && (
+              <tr>
+                <td colSpan={3} className="px-4 py-8 text-center text-sm text-gray-400">
+                  Aucun ingrédient pour l&apos;instant. Ajoutez-en un ci-dessus.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

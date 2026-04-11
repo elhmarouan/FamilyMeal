@@ -1,4 +1,4 @@
-import type { MealType, RecipeIngredient, RecipeType, Unit } from "@/types";
+import type { IngredientCategory, MealType, RecipeIngredient, RecipeType, Unit } from "@/types";
 
 export interface Database {
   public: {
@@ -7,18 +7,21 @@ export interface Database {
         Row: {
           id: string;
           name: string;
+          category: IngredientCategory | null;
           in_stock: boolean;
           created_at: string;
         };
         Insert: {
           id?: string;
           name: string;
+          category?: IngredientCategory | null;
           in_stock?: boolean;
           created_at?: string;
         };
         Update: {
           id?: string;
           name?: string;
+          category?: IngredientCategory | null;
           in_stock?: boolean;
           created_at?: string;
         };

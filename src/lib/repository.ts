@@ -1,4 +1,4 @@
-import type { Ingredient, MealPlan, MealType, Recipe, ShoppingItem, Unit } from "@/types";
+import type { Ingredient, IngredientCategory, MealPlan, MealType, Recipe, ShoppingItem, Unit } from "@/types";
 
 // ─── Repository interface ────────────────────────────────────────────────────
 // All data access goes through this interface.
@@ -7,8 +7,8 @@ import type { Ingredient, MealPlan, MealType, Recipe, ShoppingItem, Unit } from 
 export interface Repository {
   ingredients: {
     list(): Promise<Ingredient[]>;
-    create(data: { name: string; in_stock?: boolean }): Promise<Ingredient>;
-    update(id: string, data: Partial<{ name: string; in_stock: boolean }>): Promise<Ingredient>;
+    create(data: { name: string; category?: IngredientCategory | null; in_stock?: boolean }): Promise<Ingredient>;
+    update(id: string, data: Partial<{ name: string; category: IngredientCategory | null; in_stock: boolean }>): Promise<Ingredient>;
     delete(id: string): Promise<void>;
   };
   recipes: {

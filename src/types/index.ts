@@ -13,9 +13,33 @@ export type RecipeType = "adult" | "child" | "shared";
 
 export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
 
+export type IngredientCategory =
+  | "fruits-legumes"
+  | "viandes-poissons"
+  | "produits-laitiers"
+  | "epicerie-seche"
+  | "condiments-sauces"
+  | "epices-herbes"
+  | "boulangerie"
+  | "boissons"
+  | "surgeles";
+
+export const INGREDIENT_CATEGORIES: Record<IngredientCategory, string> = {
+  "fruits-legumes": "🥦 Fruits & légumes",
+  "viandes-poissons": "🥩 Viandes & poissons",
+  "produits-laitiers": "🥛 Produits laitiers & œufs",
+  "epicerie-seche": "🌾 Épicerie sèche",
+  "condiments-sauces": "🫙 Condiments & sauces",
+  "epices-herbes": "🌿 Épices & herbes",
+  "boulangerie": "🍞 Boulangerie",
+  "boissons": "🥤 Boissons",
+  "surgeles": "❄️ Surgelés",
+};
+
 export interface Ingredient {
   id: string;
   name: string;
+  category: IngredientCategory | null;
   in_stock: boolean;
   created_at: string;
 }
