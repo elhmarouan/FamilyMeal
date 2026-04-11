@@ -13,29 +13,6 @@ import { useRouter } from "next/navigation";
 
 type StatusFilter = "tous" | "a-acheter" | "achetes";
 
-// ─── Checkbox button ──────────────────────────────────────────────────────────
-
-function Checkbox({ checked, onClick, disabled }: { checked: boolean; onClick: () => void; disabled: boolean }) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={checked ? "Décocher" : "Cocher"}
-      className={`w-5 h-5 rounded flex-shrink-0 border-2 flex items-center justify-center transition-colors disabled:opacity-40 ${
-        checked
-          ? "bg-green-500 border-green-500 text-white"
-          : "border-gray-300 hover:border-brand-400"
-      }`}
-    >
-      {checked && (
-        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-        </svg>
-      )}
-    </button>
-  );
-}
-
 // ─── Single shopping row ──────────────────────────────────────────────────────
 
 function ShoppingRow({
@@ -50,22 +27,46 @@ function ShoppingRow({
   disabled: boolean;
 }) {
   return (
-    <tr className={`border-t border-gray-100 hover:bg-gray-50 ${item.checked ? "opacity-50" : ""}`}>
-      <td className="px-4 py-3">
-        <div className="flex items-center gap-3">
-          <Checkbox checked={item.checked} onClick={onToggle} disabled={disabled} />
-          <span className={`text-sm ${item.checked ? "line-through text-gray-400" : "text-gray-800"}`}>
+    <tr className={`border-t border-gray-100 ${item.checked ? "bg-gray-50" : "hover:bg-gray-50"}`}>
+      {/* Full-width tap area for toggling — easier at the supermarket */}
+      <td className="pl-4 pr-2 py-0">
+        <button
+          onClick={onToggle}
+          disabled={disabled}
+          className="w-full flex items-center gap-3 py-4 text-left disabled:opacity-40"
+        >
+          {/* Checkbox visual */}
+          <span
+            className={`w-6 h-6 rounded flex-shrink-0 border-2 flex items-center justify-center transition-colors ${
+              item.checked
+                ? "bg-green-500 border-green-500 text-white"
+                : "border-gray-300"
+            }`}
+          >
+            {item.checked && (
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+              </svg>
+            )}
+          </span>
+          <span
+            className={`text-base sm:text-sm font-medium sm:font-normal ${
+              item.checked ? "line-through text-gray-400" : "text-gray-800"
+            }`}
+          >
             {item.name}
           </span>
-        </div>
+        </button>
       </td>
-      <td className="px-4 py-3 whitespace-nowrap text-right">
+      {/* Delete — × on mobile, "Supprimer" on desktop */}
+      <td className="pr-4 pl-2 text-right">
         <button
           onClick={onDelete}
           disabled={disabled}
-          className="text-sm text-gray-400 hover:text-red-500 disabled:opacity-40"
+          className="text-gray-300 hover:text-red-500 disabled:opacity-40"
         >
-          Supprimer
+          <span className="sm:hidden text-2xl font-light leading-none">×</span>
+          <span className="hidden sm:inline text-sm">Supprimer</span>
         </button>
       </td>
     </tr>
@@ -124,8 +125,8 @@ export default function ShoppingList({ items }: { items: ShoppingItem[] }) {
 
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+      {/* Header — stacks on mobile */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-gray-500">
           <span className={`font-medium ${toBuy > 0 ? "text-gray-800" : "text-gray-400"}`}>
             {toBuy} à acheter
@@ -147,9 +148,9 @@ export default function ShoppingList({ items }: { items: ShoppingItem[] }) {
             <button
               onClick={handleSyncToStock}
               disabled={isPending}
-              className="text-sm font-medium text-green-700 bg-green-50 hover:bg-green-100 px-3 py-1 rounded-full transition-colors disabled:opacity-40"
+              className="flex-1 sm:flex-none text-sm font-medium text-green-700 bg-green-50 hover:bg-green-100 px-4 py-2 sm:py-1 rounded-full transition-colors disabled:opacity-40"
             >
-              Mettre en stock ({checkedWithIngredient.length})
+              ✓ Mettre en stock ({checkedWithIngredient.length})
             </button>
           )}
         </div>
@@ -162,7 +163,7 @@ export default function ShoppingList({ items }: { items: ShoppingItem[] }) {
             <button
               key={val}
               onClick={() => setStatusFilter(val)}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+              className={`px-4 py-1.5 sm:py-1 rounded-full text-xs font-medium transition-colors ${
                 statusFilter === val
                   ? "bg-brand-600 text-white"
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"
@@ -177,7 +178,7 @@ export default function ShoppingList({ items }: { items: ShoppingItem[] }) {
       {/* Table */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <table className="w-full">
-          <thead className="bg-gray-50">
+          <thead className="hidden sm:table-header-group bg-gray-50">
             <tr>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">
                 Article

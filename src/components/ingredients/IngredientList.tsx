@@ -59,10 +59,10 @@ function FormRow({
   return (
     <tr className="bg-brand-50">
       <td className="px-4 py-2">
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           <input
             autoFocus
-            className="flex-1 border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-brand-400"
+            className="flex-1 border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand-400"
             placeholder="ex : Tomates cerises"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -222,8 +222,8 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
 
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+      {/* Header — stacks on mobile */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-gray-500">
           <span className="text-green-600 font-medium">{inStock} en stock</span>
           <span className="text-gray-300 mx-2">·</span>
@@ -320,7 +320,7 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
       {/* Single table — columns always aligned */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <table className="w-full">
-          <thead className="bg-gray-50">
+          <thead className="hidden sm:table-header-group bg-gray-50">
             <tr>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">Ingrédient</th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide w-36">Disponibilité</th>

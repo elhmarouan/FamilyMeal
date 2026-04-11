@@ -4,34 +4,68 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const links = [
-  { href: "/", label: "Accueil" },
-  { href: "/ingredients", label: "Ingrédients" },
-  { href: "/recipes", label: "Recettes" },
-  { href: "/meal-plan", label: "Planning" },
-  { href: "/shopping", label: "Courses" },
+  { href: "/",            label: "Accueil",      icon: "🏠" },
+  { href: "/ingredients", label: "Ingrédients",  icon: "🥦" },
+  { href: "/recipes",     label: "Recettes",     icon: "📖" },
+  { href: "/meal-plan",   label: "Planning",     icon: "📅" },
+  { href: "/shopping",    label: "Courses",      icon: "🛒" },
 ];
 
 export default function Navigation() {
   const pathname = usePathname();
 
   return (
-    <nav className="bg-white border-b border-gray-200">
-      <div className="max-w-5xl mx-auto px-4 flex items-center gap-1 h-14">
-        <span className="font-bold text-brand-600 mr-4">FamilyMeal</span>
-        {links.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-              pathname === link.href
-                ? "bg-brand-50 text-brand-700"
-                : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-            }`}
-          >
-            {link.label}
-          </Link>
-        ))}
-      </div>
-    </nav>
+    <>
+      {/* ── Desktop top nav ─────────────────────────────────────────────── */}
+      <nav className="hidden md:block bg-white border-b border-gray-200">
+        <div className="max-w-5xl mx-auto px-4 flex items-center gap-1 h-14">
+          <span className="font-bold text-brand-600 mr-4">FamilyMeal</span>
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                pathname === link.href
+                  ? "bg-brand-50 text-brand-700"
+                  : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+      </nav>
+
+      {/* ── Mobile top bar (logo only) ──────────────────────────────────── */}
+      <nav className="md:hidden bg-white border-b border-gray-200">
+        <div className="px-4 h-12 flex items-center">
+          <span className="font-bold text-brand-600">FamilyMeal</span>
+        </div>
+      </nav>
+
+      {/* ── Mobile bottom tab bar ───────────────────────────────────────── */}
+      <nav
+        className="fixed bottom-0 left-0 right-0 md:hidden bg-white border-t border-gray-200 z-50"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <div className="flex">
+          {links.map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`flex-1 flex flex-col items-center justify-center py-2 gap-0.5 transition-colors ${
+                  isActive ? "text-brand-600" : "text-gray-400 active:text-gray-600"
+                }`}
+              >
+                <span className="text-2xl leading-none">{link.icon}</span>
+                <span className="text-[10px] font-medium leading-none">{link.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </>
   );
 }
