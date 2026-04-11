@@ -58,34 +58,35 @@ function FormRow({
 
   return (
     <tr className="bg-brand-50">
-      <td className="px-4 py-2">
-        <div className="flex flex-col sm:flex-row gap-2">
-          <input
-            autoFocus
-            className="flex-1 border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand-400"
-            placeholder="ex : Tomates cerises"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && name.trim()) onSave(name.trim(), category);
-              if (e.key === "Escape") onCancel();
-            }}
-          />
-          <CategorySelect value={category} onChange={setCategory} />
+      <td colSpan={3} className="px-4 py-3">
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              autoFocus
+              className="flex-1 border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand-400"
+              placeholder="ex : Tomates cerises"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && name.trim()) onSave(name.trim(), category);
+                if (e.key === "Escape") onCancel();
+              }}
+            />
+            <CategorySelect value={category} onChange={setCategory} />
+          </div>
+          <div className="flex gap-3">
+            <button
+              onClick={() => onSave(name.trim(), category)}
+              disabled={disabled || !name.trim()}
+              className="text-sm font-medium text-brand-600 hover:text-brand-800 disabled:opacity-40"
+            >
+              Enregistrer
+            </button>
+            <button onClick={onCancel} className="text-sm text-gray-400 hover:text-gray-600">
+              Annuler
+            </button>
+          </div>
         </div>
-      </td>
-      <td className="px-4 py-2" />
-      <td className="px-4 py-2 whitespace-nowrap">
-        <button
-          onClick={() => onSave(name.trim(), category)}
-          disabled={disabled || !name.trim()}
-          className="text-sm font-medium text-brand-600 hover:text-brand-800 disabled:opacity-40 mr-3"
-        >
-          Enregistrer
-        </button>
-        <button onClick={onCancel} className="text-sm text-gray-400 hover:text-gray-600">
-          Annuler
-        </button>
       </td>
     </tr>
   );
@@ -123,21 +124,31 @@ function IngredientRow({
           {ingredient.in_stock ? "En stock" : "Épuisé"}
         </button>
       </td>
-      <td className="px-4 py-3 whitespace-nowrap text-right">
-        <button
-          onClick={onEdit}
-          disabled={disabled}
-          className="text-sm text-gray-400 hover:text-brand-600 disabled:opacity-40 mr-3"
-        >
-          Modifier
-        </button>
-        <button
-          onClick={onDelete}
-          disabled={disabled}
-          className="text-sm text-gray-400 hover:text-red-500 disabled:opacity-40"
-        >
-          Supprimer
-        </button>
+      <td className="px-3 py-3 text-right">
+        <div className="flex items-center justify-end gap-1">
+          <button
+            onClick={onEdit}
+            disabled={disabled}
+            title="Modifier"
+            className="p-1.5 rounded text-gray-400 hover:text-brand-600 hover:bg-brand-50 disabled:opacity-40 transition-colors"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+            </svg>
+            <span className="sr-only">Modifier</span>
+          </button>
+          <button
+            onClick={onDelete}
+            disabled={disabled}
+            title="Supprimer"
+            className="p-1.5 rounded text-gray-400 hover:text-red-500 hover:bg-red-50 disabled:opacity-40 transition-colors"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+            </svg>
+            <span className="sr-only">Supprimer</span>
+          </button>
+        </div>
       </td>
     </tr>
   );
@@ -260,12 +271,12 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
       {ingredients.length > 0 && (
         <div className="space-y-2">
           {/* Stock filter */}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {(["tous", "en-stock", "epuise"] as StockFilter[]).map((val) => (
               <button
                 key={val}
                 onClick={() => setStockFilter(val)}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                   stockFilter === val
                     ? val === "en-stock"
                       ? "bg-green-600 text-white"
@@ -281,10 +292,10 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
           </div>
 
           {/* Category filter */}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             <button
               onClick={() => setActiveFilter("tous")}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+              className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                 activeFilter === "tous"
                   ? "bg-brand-600 text-white"
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"
@@ -296,7 +307,7 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
               <button
                 key={cat}
                 onClick={() => setActiveFilter(cat)}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                   activeFilter === cat
                     ? "bg-brand-600 text-white"
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"
@@ -308,7 +319,7 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
             {uncategorized.length > 0 && (
               <button
                 onClick={() => setActiveFilter("tous")}
-                className="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-400 cursor-default"
+                className="shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-400 cursor-default"
               >
                 {uncategorized.length} sans catégorie
               </button>
@@ -324,7 +335,7 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
             <tr>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">Ingrédient</th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide w-36">Disponibilité</th>
-              <th className="px-4 py-2 w-32" />
+              <th className="px-3 py-2 w-20" />
             </tr>
           </thead>
           <tbody>
