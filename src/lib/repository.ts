@@ -15,6 +15,7 @@ export interface Repository {
     list(): Promise<Recipe[]>;
     get(id: string): Promise<Recipe | null>;
     create(data: Omit<Recipe, "id" | "created_at">): Promise<Recipe>;
+    update(id: string, data: Partial<Omit<Recipe, "id" | "created_at">>): Promise<Recipe>;
     delete(id: string): Promise<void>;
   };
   mealPlans: {

@@ -164,6 +164,16 @@ export const mockRepository: Repository = {
       getStore().recipes.push(item);
       return item;
     },
+    async update(id, data) {
+      const store = getStore();
+      const idx = store.recipes.findIndex((r) => r.id === id);
+      if (idx === -1) throw new Error(`Recette ${id} introuvable`);
+      store.recipes[idx] = { ...store.recipes[idx], ...data };
+      store.mealPlans = store.mealPlans.map((m) =>
+        m.recipe_id === id ? { ...m, recipe: store.recipes[idx] } : m
+      );
+      return store.recipes[idx];
+    },
     async delete(id) {
       const store = getStore();
       store.recipes = store.recipes.filter((r) => r.id !== id);

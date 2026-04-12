@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Ingredient, MealType, Recipe, RecipeIngredient, Unit } from "@/types";
@@ -107,7 +108,10 @@ function RecipeCard({
   onDelete: (id: string) => void;
 }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-xl overflow-hidden hover:border-brand-300 hover:shadow-sm transition-all group">
+    <Link
+      href={`/recipes/${recipe.id}`}
+      className="block bg-white border border-gray-200 rounded-xl overflow-hidden hover:border-brand-300 hover:shadow-sm transition-all group"
+    >
       {/* Image / placeholder */}
       <div className="relative aspect-video">
         {recipe.image_url ? (
@@ -127,7 +131,7 @@ function RecipeCard({
         )}
         {/* Delete — visible on hover */}
         <button
-          onClick={() => onDelete(recipe.id)}
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); onDelete(recipe.id); }}
           disabled={isPending}
           title="Supprimer"
           className="absolute top-2 right-2 p-1.5 bg-white/80 backdrop-blur-sm rounded-lg text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all disabled:opacity-40"
@@ -180,7 +184,7 @@ function RecipeCard({
           <span className="ml-auto text-gray-400">{recipe.ingredients.length} ingr.</span>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 

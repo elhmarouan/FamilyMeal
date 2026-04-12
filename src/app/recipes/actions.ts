@@ -17,6 +17,23 @@ export async function createRecipe(data: {
   revalidatePath("/recipes");
 }
 
+export async function updateRecipe(
+  id: string,
+  data: {
+    title: string;
+    image_url: string | null;
+    meal_types: MealType[];
+    prep_time: number | null;
+    kcal_per_serving: number | null;
+    ingredients: RecipeIngredient[];
+    steps: string[];
+  }
+) {
+  await db.recipes.update(id, data);
+  revalidatePath("/recipes");
+  revalidatePath(`/recipes/${id}`);
+}
+
 export async function deleteRecipe(id: string) {
   await db.recipes.delete(id);
   revalidatePath("/recipes");
