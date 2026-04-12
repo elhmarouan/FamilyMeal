@@ -3,6 +3,7 @@
 import { db } from "@/lib/repository";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import type { IngredientCategory } from "@/types";
 
 export async function generateShoppingList() {
   const [ingredients, existing] = await Promise.all([
@@ -31,6 +32,18 @@ export async function generateShoppingList() {
   redirect("/shopping");
 }
 
+export async function addShoppingItem(data: {
+  name: string;
+  category: IngredientCategory | null;
+}) {
+  await db.shoppingItems.create({
+    name: data.name,
+    category: data.category,
+    ingredient_id: null,
+  });
+  revalidatePath("/shopping");
+}
+
 export async function toggleShoppingItem(id: string, checked: boolean) {
   await db.shoppingItems.update(id, { checked });
   revalidatePath("/shopping");
@@ -38,6 +51,12 @@ export async function toggleShoppingItem(id: string, checked: boolean) {
 
 export async function deleteShoppingItem(id: string) {
   await db.shoppingItems.delete(id);
+  revalidatePath("/shopping");
+}
+
+export async function clearShoppingList() {
+  const items = await db.shoppingItems.list();
+  await Promise.all(items.map((i) => db.shoppingItems.delete(i.id)));
   revalidatePath("/shopping");
 }
 
