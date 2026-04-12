@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { Ingredient, MealType, Recipe, RecipeIngredient, Unit } from "@/types";
-import { INGREDIENT_CATEGORIES, MEAL_TYPE_LABELS } from "@/types";
+import type { CuisineType, Ingredient, MealType, Recipe, RecipeIngredient, Unit } from "@/types";
+import { CUISINE_LABELS, INGREDIENT_CATEGORIES, MEAL_TYPE_LABELS } from "@/types";
 import { createRecipe, deleteRecipe } from "@/app/recipes/actions";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -58,6 +58,7 @@ interface FormState {
   title: string;
   image_url: string;
   meal_types: MealType[];
+  cuisine: CuisineType | null;
   prep_time: string;
   kcal_per_serving: string;
   ingredients: IngredientRow[];
@@ -68,6 +69,7 @@ const EMPTY_FORM: FormState = {
   title: "",
   image_url: "",
   meal_types: [],
+  cuisine: null,
   prep_time: "",
   kcal_per_serving: "",
   ingredients: [{ name: "", quantity: "", unit: "piece" }],
@@ -152,7 +154,7 @@ function RecipeCard({
       <div className="p-4">
         <h3 className="font-semibold text-gray-800 leading-tight mb-2">{recipe.title}</h3>
 
-        {recipe.meal_types.length > 0 && (
+        {(recipe.meal_types.length > 0 || recipe.cuisine) && (
           <div className="flex flex-wrap gap-1 mb-3">
             {recipe.meal_types.map((mt) => (
               <span
@@ -162,6 +164,11 @@ function RecipeCard({
                 {MEAL_TYPE_EMOJIS[mt]} {MEAL_TYPE_LABELS[mt]}
               </span>
             ))}
+            {recipe.cuisine && (
+              <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-full">
+                {CUISINE_LABELS[recipe.cuisine]}
+              </span>
+            )}
           </div>
         )}
 
@@ -201,6 +208,7 @@ export default function RecipeList({
   const router = useRouter();
   const [recipes, setRecipes] = useState(initialRecipes);
   const [filter, setFilter] = useState<MealType | "all">("all");
+  const [cuisineFilter, setCuisineFilter] = useState<CuisineType | "all">("all");
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [isPending, startTransition] = useTransition();
@@ -217,8 +225,18 @@ export default function RecipeList({
     setRecipes(initialRecipes);
   }, [initialRecipes]);
 
+  const usedCuisines = Array.from(
+    new Set(recipes.filter((r) => r.cuisine).map((r) => r.cuisine!))
+  );
+
   const filtered =
-    filter === "all" ? recipes : recipes.filter((r) => r.meal_types.includes(filter));
+    filter === "all" && cuisineFilter === "all"
+      ? recipes
+      : recipes.filter(
+          (r) =>
+            (filter === "all" || r.meal_types.includes(filter)) &&
+            (cuisineFilter === "all" || r.cuisine === cuisineFilter)
+        );
 
   // ─── Form helpers ──────────────────────────────────────────────────────────
 
@@ -275,6 +293,7 @@ export default function RecipeList({
         title: form.title.trim(),
         image_url: form.image_url.trim() || null,
         meal_types: form.meal_types,
+        cuisine: form.cuisine,
         prep_time: form.prep_time ? parseInt(form.prep_time, 10) : null,
         kcal_per_serving: form.kcal_per_serving ? parseInt(form.kcal_per_serving, 10) : null,
         ingredients: recipeIngredients,
@@ -299,17 +318,42 @@ export default function RecipeList({
     <div>
       {/* Filters + add button */}
       <div className="flex items-start gap-3 mb-5">
-        <div className="flex-1 overflow-x-auto">
-          <div className="flex gap-2 pb-1 min-w-max">
-            <FilterPill active={filter === "all"} onClick={() => setFilter("all")}>
-              Toutes
-            </FilterPill>
-            {ALL_MEAL_TYPES.map((mt) => (
-              <FilterPill key={mt} active={filter === mt} onClick={() => setFilter(mt)}>
-                {MEAL_TYPE_EMOJIS[mt]} {MEAL_TYPE_LABELS[mt]}
+        <div className="flex-1 min-w-0 space-y-2">
+          {/* Meal type filters */}
+          <div className="overflow-x-auto">
+            <div className="flex gap-2 pb-1 min-w-max">
+              <FilterPill active={filter === "all"} onClick={() => setFilter("all")}>
+                Toutes
               </FilterPill>
-            ))}
+              {ALL_MEAL_TYPES.map((mt) => (
+                <FilterPill key={mt} active={filter === mt} onClick={() => setFilter(mt)}>
+                  {MEAL_TYPE_EMOJIS[mt]} {MEAL_TYPE_LABELS[mt]}
+                </FilterPill>
+              ))}
+            </div>
           </div>
+          {/* Cuisine filters */}
+          {usedCuisines.length > 0 && (
+            <div className="overflow-x-auto">
+              <div className="flex gap-2 pb-1 min-w-max">
+                <FilterPill
+                  active={cuisineFilter === "all"}
+                  onClick={() => setCuisineFilter("all")}
+                >
+                  Toutes spécialités
+                </FilterPill>
+                {usedCuisines.map((c) => (
+                  <FilterPill
+                    key={c}
+                    active={cuisineFilter === c}
+                    onClick={() => setCuisineFilter(c)}
+                  >
+                    {CUISINE_LABELS[c]}
+                  </FilterPill>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
         <button
           onClick={() => {
@@ -368,6 +412,28 @@ export default function RecipeList({
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* Cuisine */}
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">Spécialité</label>
+              <select
+                value={form.cuisine ?? ""}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    cuisine: (e.target.value as CuisineType) || null,
+                  }))
+                }
+                className="w-full sm:w-56 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white"
+              >
+                <option value="">— Aucune —</option>
+                {(Object.keys(CUISINE_LABELS) as CuisineType[]).map((c) => (
+                  <option key={c} value={c}>
+                    {CUISINE_LABELS[c]}
+                  </option>
+                ))}
+              </select>
             </div>
 
             {/* Image URL + prep time + kcal */}

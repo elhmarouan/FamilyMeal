@@ -19,6 +19,37 @@ export const MEAL_TYPE_LABELS: Record<MealType, string> = {
   dessert: "Dessert",
 };
 
+export type CuisineType =
+  | "marocaine"
+  | "francaise"
+  | "italienne"
+  | "libanaise"
+  | "asiatique"
+  | "japonaise"
+  | "indienne"
+  | "mexicaine"
+  | "espagnole"
+  | "grecque"
+  | "americaine"
+  | "turque"
+  | "antillaise";
+
+export const CUISINE_LABELS: Record<CuisineType, string> = {
+  marocaine: "🇲🇦 Marocaine",
+  francaise: "🇫🇷 Française",
+  italienne: "🇮🇹 Italienne",
+  libanaise: "🇱🇧 Libanaise",
+  asiatique: "🥢 Asiatique",
+  japonaise: "🍱 Japonaise",
+  indienne: "🇮🇳 Indienne",
+  mexicaine: "🌮 Mexicaine",
+  espagnole: "🇪🇸 Espagnole",
+  grecque: "🇬🇷 Grecque",
+  americaine: "🍔 Américaine",
+  turque: "🇹🇷 Turque",
+  antillaise: "🌴 Antillaise",
+};
+
 export type IngredientCategory =
   | "fruits"
   | "legumes"
@@ -62,6 +93,7 @@ export interface Recipe {
   id: string;
   title: string;
   meal_types: MealType[];
+  cuisine: CuisineType | null;
   image_url: string | null;
   prep_time: number | null;
   kcal_per_serving: number | null;

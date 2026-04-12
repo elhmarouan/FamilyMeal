@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { Ingredient, MealType, Recipe, RecipeIngredient, Unit } from "@/types";
-import { INGREDIENT_CATEGORIES, MEAL_TYPE_LABELS } from "@/types";
+import type { CuisineType, Ingredient, MealType, Recipe, RecipeIngredient, Unit } from "@/types";
+import { CUISINE_LABELS, INGREDIENT_CATEGORIES, MEAL_TYPE_LABELS } from "@/types";
 import { updateRecipe } from "@/app/recipes/actions";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -57,6 +57,7 @@ interface FormState {
   title: string;
   image_url: string;
   meal_types: MealType[];
+  cuisine: CuisineType | null;
   prep_time: string;
   kcal_per_serving: string;
   ingredients: IngredientRow[];
@@ -68,6 +69,7 @@ function recipeToForm(recipe: Recipe): FormState {
     title: recipe.title,
     image_url: recipe.image_url ?? "",
     meal_types: [...recipe.meal_types],
+    cuisine: recipe.cuisine,
     prep_time: recipe.prep_time != null ? String(recipe.prep_time) : "",
     kcal_per_serving: recipe.kcal_per_serving != null ? String(recipe.kcal_per_serving) : "",
     ingredients:
@@ -164,6 +166,7 @@ export default function RecipeDetail({
       title: form.title.trim(),
       image_url: form.image_url.trim() || null,
       meal_types: form.meal_types,
+      cuisine: form.cuisine,
       prep_time: form.prep_time ? parseInt(form.prep_time, 10) : null,
       kcal_per_serving: form.kcal_per_serving ? parseInt(form.kcal_per_serving, 10) : null,
       ingredients: recipeIngredients,
@@ -179,6 +182,7 @@ export default function RecipeDetail({
         title: updatedRecipe.title,
         image_url: updatedRecipe.image_url,
         meal_types: updatedRecipe.meal_types,
+        cuisine: updatedRecipe.cuisine,
         prep_time: updatedRecipe.prep_time,
         kcal_per_serving: updatedRecipe.kcal_per_serving,
         ingredients: updatedRecipe.ingredients,
@@ -237,6 +241,28 @@ export default function RecipeDetail({
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Cuisine */}
+          <div>
+            <label className="block text-xs font-medium text-gray-700 mb-1">Spécialité</label>
+            <select
+              value={form.cuisine ?? ""}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  cuisine: (e.target.value as CuisineType) || null,
+                }))
+              }
+              className="w-full sm:w-56 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white"
+            >
+              <option value="">— Aucune —</option>
+              {(Object.keys(CUISINE_LABELS) as CuisineType[]).map((c) => (
+                <option key={c} value={c}>
+                  {CUISINE_LABELS[c]}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Image URL + prep time + kcal */}
@@ -516,8 +542,8 @@ export default function RecipeDetail({
           </button>
         </div>
 
-        {/* Meal type badges */}
-        {recipe.meal_types.length > 0 && (
+        {/* Meal type badges + cuisine */}
+        {(recipe.meal_types.length > 0 || recipe.cuisine) && (
           <div className="flex flex-wrap gap-2 mb-4">
             {recipe.meal_types.map((mt) => (
               <span
@@ -527,6 +553,11 @@ export default function RecipeDetail({
                 {MEAL_TYPE_EMOJIS[mt]} {MEAL_TYPE_LABELS[mt]}
               </span>
             ))}
+            {recipe.cuisine && (
+              <span className="px-3 py-1 bg-gray-100 text-gray-700 text-sm font-medium rounded-full">
+                {CUISINE_LABELS[recipe.cuisine]}
+              </span>
+            )}
           </div>
         )}
 
