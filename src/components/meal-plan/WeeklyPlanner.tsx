@@ -217,76 +217,80 @@ export default function WeeklyPlanner({
         }`}
       >
         <div className="overflow-x-auto -mx-4 px-4 pb-2">
-          <div style={{ minWidth: "580px" }}>
-            {/* Day headers */}
+          <div style={{ minWidth: "480px" }}>
+            {/* Meal type headers */}
             <div
               className="grid gap-1 mb-2"
-              style={{ gridTemplateColumns: "56px repeat(7, 1fr)" }}
+              style={{ gridTemplateColumns: "80px repeat(5, 1fr)" }}
             >
               <div />
-              {weekDays.map((d) => (
+              {MEAL_TYPES.map((mealType) => (
                 <div
-                  key={toDateStr(d)}
-                  className={`rounded-lg py-1.5 text-center text-xs font-medium leading-tight ${
-                    isToday(d)
-                      ? "bg-brand-500 text-white"
-                      : "bg-gray-100 text-gray-600"
-                  }`}
+                  key={mealType}
+                  className="rounded-lg py-1.5 text-center text-xs font-medium leading-tight bg-gray-100 text-gray-600"
                 >
-                  <div className="capitalize">
-                    {d
-                      .toLocaleDateString("fr-FR", { weekday: "short" })
-                      .replace(".", "")}
+                  <div className="text-base leading-none">
+                    {MEAL_TYPE_EMOJIS[mealType]}
                   </div>
-                  <div className="font-bold text-sm">{d.getDate()}</div>
+                  <div className="hidden sm:block mt-0.5">
+                    {MEAL_TYPE_LABELS[mealType]}
+                  </div>
                 </div>
               ))}
             </div>
 
-            {/* Meal type rows */}
-            {MEAL_TYPES.map((mealType) => (
-              <div
-                key={mealType}
-                className="grid gap-1 mb-1"
-                style={{ gridTemplateColumns: "56px repeat(7, 1fr)" }}
-              >
-                {/* Label */}
-                <div className="flex flex-col items-center justify-center text-center py-1">
-                  <span className="text-base leading-none">
-                    {MEAL_TYPE_EMOJIS[mealType]}
-                  </span>
-                  <span className="text-[9px] text-gray-400 leading-tight mt-0.5 hidden sm:block">
-                    {MEAL_TYPE_LABELS[mealType]}
-                  </span>
-                </div>
-
-                {/* Cells */}
-                {weekDays.map((d) => {
-                  const dateStr = toDateStr(d);
-                  const plan = getMealPlanForSlot(dateStr, mealType);
-                  return (
-                    <div key={dateStr} className="h-[68px]">
-                      {plan ? (
-                        <FilledCell
-                          plan={plan}
-                          gradient={cardGradient(plan.recipe_id)}
-                          onRemove={() => handleRemove(plan)}
-                          onReplace={() =>
-                            setPicker({ date: dateStr, mealType })
-                          }
-                        />
-                      ) : (
-                        <EmptyCell
-                          onClick={() =>
-                            setPicker({ date: dateStr, mealType })
-                          }
-                        />
-                      )}
+            {/* Day rows */}
+            {weekDays.map((d) => {
+              const dateStr = toDateStr(d);
+              return (
+                <div
+                  key={dateStr}
+                  className="grid gap-1 mb-1"
+                  style={{ gridTemplateColumns: "80px repeat(5, 1fr)" }}
+                >
+                  {/* Day label */}
+                  <div
+                    className={`flex flex-col items-center justify-center rounded-lg py-1 text-center text-xs font-medium leading-tight ${
+                      isToday(d)
+                        ? "bg-brand-500 text-white"
+                        : "bg-gray-100 text-gray-600"
+                    }`}
+                  >
+                    <div className="capitalize">
+                      {d
+                        .toLocaleDateString("fr-FR", { weekday: "short" })
+                        .replace(".", "")}
                     </div>
-                  );
-                })}
-              </div>
-            ))}
+                    <div className="font-bold text-sm">{d.getDate()}</div>
+                  </div>
+
+                  {/* Meal cells */}
+                  {MEAL_TYPES.map((mealType) => {
+                    const plan = getMealPlanForSlot(dateStr, mealType);
+                    return (
+                      <div key={mealType} className="h-[68px]">
+                        {plan ? (
+                          <FilledCell
+                            plan={plan}
+                            gradient={cardGradient(plan.recipe_id)}
+                            onRemove={() => handleRemove(plan)}
+                            onReplace={() =>
+                              setPicker({ date: dateStr, mealType })
+                            }
+                          />
+                        ) : (
+                          <EmptyCell
+                            onClick={() =>
+                              setPicker({ date: dateStr, mealType })
+                            }
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
