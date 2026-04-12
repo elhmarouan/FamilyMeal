@@ -1,8 +1,15 @@
-export default function RecipesPage() {
+import { db } from "@/lib/repository";
+import RecipeList from "@/components/recipes/RecipeList";
+
+export default async function RecipesPage() {
+  const [recipes, ingredients] = await Promise.all([
+    db.recipes.list(),
+    db.ingredients.list(),
+  ]);
   return (
     <div>
       <h1 className="text-2xl font-bold text-gray-900 mb-6">Recettes</h1>
-      <p className="text-gray-500">La gestion des recettes arrive bientôt.</p>
+      <RecipeList initialRecipes={recipes} ingredients={ingredients} />
     </div>
   );
 }

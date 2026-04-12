@@ -34,7 +34,9 @@ src/
 │   ├── ingredients/
 │   │   ├── page.tsx              # pantry CRUD — renders <IngredientList>
 │   │   └── actions.ts            # createIngredient, updateIngredient, deleteIngredient, toggleIngredient
-│   ├── recipes/page.tsx          # stub — "bientôt disponible"
+│   ├── recipes/
+│   │   ├── page.tsx              # recipe list — renders <RecipeList>
+│   │   └── actions.ts            # createRecipe, deleteRecipe
 │   ├── meal-plan/page.tsx        # stub — "bientôt disponible"
 │   ├── shopping/
 │   │   ├── page.tsx              # shopping list — renders <ShoppingList>
@@ -46,6 +48,8 @@ src/
 │   │   └── Navigation.tsx        # top nav (desktop) + bottom tab bar (mobile), "use client"
 │   ├── ingredients/
 │   │   └── IngredientList.tsx    # full CRUD table with filters, inline forms, stock toggle, "use client"
+│   ├── recipes/
+│   │   └── RecipeList.tsx        # card grid + per-category filters + add form, "use client"
 │   └── shopping/
 │       └── ShoppingList.tsx      # shopping list with category grouping + sync-to-stock, "use client"
 ├── lib/
@@ -58,7 +62,7 @@ src/
 │   ├── anthropic.ts              # raw Anthropic client (used only by ai.ts)
 │   └── database.types.ts         # Row/Insert/Update/Relationships types for Supabase client
 └── types/
-    └── index.ts                  # domain types + INGREDIENT_CATEGORIES constant
+    └── index.ts                  # domain types + INGREDIENT_CATEGORIES + MEAL_TYPE_LABELS constants
 ```
 
 **Data flow — any feature:**
@@ -86,6 +90,15 @@ page/component → `db.<entity>.<method>()` from `src/lib/repository.ts` → moc
 - Check/uncheck items
 - Delete individual items
 - "Valider les achats" button: marks checked items as `in_stock=true` on the ingredient, removes them from the shopping list
+
+### Recipes (`/recipes`)
+- Recipe card grid: image (or colored gradient placeholder), title, meal type badges, prep time, kcal, ingredient count
+- Filter pills: Toutes / ☀️ Petit-déj / 🍽️ Déjeuner / 🌙 Dîner / 🍎 Snack
+- "Nouvelle recette" button opens an inline creation form
+- Form fields: title (required), meal types (multi-select toggles, required), image URL, prep time (min), kcal/portion, ingredients (dynamic rows: name + qty + unit), steps (dynamic ordered list)
+- A recipe can belong to multiple meal types (e.g., lunch AND dinner)
+- Delete button visible on card hover
+- Optimistic delete + `router.refresh()` after create to re-fetch server data
 
 ### Home (`/`)
 - 4 section cards (Ingrédients, Recettes, Planning, Courses)
@@ -119,10 +132,13 @@ page/component → `db.<entity>.<method>()` from `src/lib/repository.ts` → moc
 |---|---|---|
 | id | uuid PK | |
 | title | text | |
-| type | text | CHECK: adult / child / shared |
+| meal_types | text[] | CHECK: subset of breakfast/lunch/dinner/snack; default `{}` |
+| image_url | text nullable | external URL; app uses `<Image unoptimized>` for POC |
+| prep_time | integer nullable | minutes |
+| kcal_per_serving | integer nullable | |
 | ingredients | jsonb | array of `{ name, quantity, unit }` |
 | steps | jsonb | array of strings |
-| source | text nullable | e.g. "AI", URL, or manual |
+| source | text nullable | "manual", "AI", etc. |
 | created_at | timestamptz | |
 
 ### `meal_plans`
@@ -151,7 +167,8 @@ Note: `quantity` and `unit` columns were removed in migration `002_fix_shopping_
 
 | Key | Label |
 |---|---|
-| `fruits-legumes` | Fruits & légumes |
+| `fruits` | Fruits |
+| `legumes` | Légumes |
 | `viandes-poissons` | Viandes & poissons |
 | `produits-laitiers` | Produits laitiers & œufs |
 | `epicerie-seche` | Épicerie sèche (inclut conserves, légumineuses, pâtes…) |
@@ -165,7 +182,7 @@ Note: `quantity` and `unit` columns were removed in migration `002_fix_shopping_
 
 ## Key files
 
-- `src/types/index.ts` — domain types + `INGREDIENT_CATEGORIES` constant
+- `src/types/index.ts` — domain types + `INGREDIENT_CATEGORIES` + `MEAL_TYPE_LABELS` constants
 - `src/lib/repository.ts` — `Repository` interface + `db` export (entry point for all data access)
 - `src/lib/repository/mock.ts` — in-memory store with seed data (6 ingredients, 3 recipes, 2 meal plans, 2 shopping items)
 - `src/lib/repository/supabase.ts` — Supabase implementation
@@ -175,9 +192,13 @@ Note: `quantity` and `unit` columns were removed in migration `002_fix_shopping_
 - `src/lib/anthropic.ts` — raw Anthropic client (internal)
 - `src/app/api/suggestions/route.ts` — AI suggestions API route
 - `src/app/ingredients/actions.ts` — ingredient server actions
+- `src/app/recipes/actions.ts` — recipe server actions (createRecipe, deleteRecipe)
 - `src/app/shopping/actions.ts` — shopping list server actions
+- `src/components/recipes/RecipeList.tsx` — recipe card grid with filters and inline add form
 - `supabase/migrations/001_initial_schema.sql` — initial schema
 - `supabase/migrations/002_fix_shopping_items.sql` — drops quantity/unit, adds ingredient_id + category
+- `supabase/migrations/003_split_fruits_legumes.sql` — splits `fruits-legumes` into `fruits` + `legumes`
+- `supabase/migrations/004_recipes_new_schema.sql` — drops `type`, adds meal_types/image_url/prep_time/kcal_per_serving
 - `.env.local.example` — template for environment variables
 - `.env.mock` — one-liner to enable mock mode (`cp .env.mock .env.local`)
 

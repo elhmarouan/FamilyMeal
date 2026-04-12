@@ -29,7 +29,10 @@ function initStore(): MockStore {
     {
       id: "rec-1",
       title: "Pâtes bolognaise",
-      type: "shared",
+      meal_types: ["lunch", "dinner"],
+      image_url: null,
+      prep_time: 25,
+      kcal_per_serving: 520,
       ingredients: [
         { name: "Pâtes", quantity: 200, unit: "g" },
         { name: "Tomates", quantity: 2, unit: "piece" },
@@ -46,7 +49,10 @@ function initStore(): MockStore {
     {
       id: "rec-2",
       title: "Œufs brouillés",
-      type: "child",
+      meal_types: ["breakfast", "snack"],
+      image_url: null,
+      prep_time: 10,
+      kcal_per_serving: 220,
       ingredients: [
         { name: "Œufs", quantity: 3, unit: "piece" },
         { name: "Lait", quantity: 50, unit: "ml" },
@@ -61,7 +67,10 @@ function initStore(): MockStore {
     {
       id: "rec-3",
       title: "Poulet grillé",
-      type: "adult",
+      meal_types: ["lunch", "dinner"],
+      image_url: null,
+      prep_time: 40,
+      kcal_per_serving: 380,
       ingredients: [
         { name: "Escalope de poulet", quantity: 300, unit: "g" },
         { name: "Huile d'olive", quantity: 1, unit: "tbsp" },

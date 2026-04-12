@@ -5,7 +5,10 @@ import type { Ingredient, Recipe } from "@/types";
 const MOCK_SUGGESTIONS: Omit<Recipe, "id" | "created_at">[] = [
   {
     title: "Vegetable Frittata",
-    type: "shared",
+    meal_types: ["breakfast", "lunch"],
+    image_url: null,
+    prep_time: 25,
+    kcal_per_serving: 280,
     ingredients: [
       { name: "Eggs", quantity: 4, unit: "piece" },
       { name: "Milk", quantity: 50, unit: "ml" },
@@ -21,7 +24,10 @@ const MOCK_SUGGESTIONS: Omit<Recipe, "id" | "created_at">[] = [
   },
   {
     title: "Chicken Pasta",
-    type: "shared",
+    meal_types: ["lunch", "dinner"],
+    image_url: null,
+    prep_time: 30,
+    kcal_per_serving: 540,
     ingredients: [
       { name: "Pasta", quantity: 200, unit: "g" },
       { name: "Chicken breast", quantity: 200, unit: "g" },
@@ -36,7 +42,10 @@ const MOCK_SUGGESTIONS: Omit<Recipe, "id" | "created_at">[] = [
   },
   {
     title: "Tomato Soup",
-    type: "child",
+    meal_types: ["lunch", "dinner"],
+    image_url: null,
+    prep_time: 35,
+    kcal_per_serving: 180,
     ingredients: [
       { name: "Tomatoes", quantity: 4, unit: "piece" },
       { name: "Olive oil", quantity: 1, unit: "tbsp" },
@@ -72,9 +81,12 @@ async function getRealSuggestions(
         role: "user",
         content: `Based on these ingredients: ${ingredientList}
 
-Suggest 3 recipes. Return a JSON array where each item has:
+Suggest 3 family-friendly recipes. Return a JSON array where each item has:
 - title: string
-- type: "adult" | "child" | "shared"
+- meal_types: array of one or more of "breakfast" | "lunch" | "dinner" | "snack"
+- image_url: null
+- prep_time: number (minutes)
+- kcal_per_serving: number
 - ingredients: { name: string, quantity: number, unit: string }[]
 - steps: string[]
 - source: "AI"

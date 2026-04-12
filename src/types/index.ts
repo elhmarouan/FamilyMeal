@@ -9,9 +9,14 @@ export type Unit =
   | "piece"
   | "bunch";
 
-export type RecipeType = "adult" | "child" | "shared";
-
 export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
+
+export const MEAL_TYPE_LABELS: Record<MealType, string> = {
+  breakfast: "Petit-déj",
+  lunch: "Déjeuner",
+  dinner: "Dîner",
+  snack: "Snack",
+};
 
 export type IngredientCategory =
   | "fruits"
@@ -55,7 +60,10 @@ export interface RecipeIngredient {
 export interface Recipe {
   id: string;
   title: string;
-  type: RecipeType;
+  meal_types: MealType[];
+  image_url: string | null;
+  prep_time: number | null;
+  kcal_per_serving: number | null;
   ingredients: RecipeIngredient[];
   steps: string[];
   source: string | null;

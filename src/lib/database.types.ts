@@ -1,4 +1,4 @@
-import type { IngredientCategory, MealType, RecipeIngredient, RecipeType } from "@/types";
+import type { IngredientCategory, MealType, RecipeIngredient } from "@/types";
 
 export interface Database {
   public: {
@@ -31,7 +31,10 @@ export interface Database {
         Row: {
           id: string;
           title: string;
-          type: RecipeType;
+          meal_types: MealType[];
+          image_url: string | null;
+          prep_time: number | null;
+          kcal_per_serving: number | null;
           ingredients: RecipeIngredient[];
           steps: string[];
           source: string | null;
@@ -40,7 +43,10 @@ export interface Database {
         Insert: {
           id?: string;
           title: string;
-          type: RecipeType;
+          meal_types?: MealType[];
+          image_url?: string | null;
+          prep_time?: number | null;
+          kcal_per_serving?: number | null;
           ingredients: RecipeIngredient[];
           steps: string[];
           source?: string | null;
@@ -49,7 +55,10 @@ export interface Database {
         Update: {
           id?: string;
           title?: string;
-          type?: RecipeType;
+          meal_types?: MealType[];
+          image_url?: string | null;
+          prep_time?: number | null;
+          kcal_per_serving?: number | null;
           ingredients?: RecipeIngredient[];
           steps?: string[];
           source?: string | null;
