@@ -164,7 +164,8 @@ export default function WeeklyPlanner({
   const pickerRecipes = picker
     ? recipes.filter(
         (r) =>
-          !search || r.title.toLowerCase().includes(search.toLowerCase())
+          r.meal_types.includes(picker.mealType) &&
+          (!search || r.title.toLowerCase().includes(search.toLowerCase()))
       )
     : [];
 
