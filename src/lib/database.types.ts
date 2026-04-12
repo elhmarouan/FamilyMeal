@@ -38,6 +38,7 @@ export interface Database {
           kcal_per_serving: number | null;
           ingredients: RecipeIngredient[];
           steps: string[];
+          notes: string | null;
           source: string | null;
           created_at: string;
         };
@@ -51,6 +52,7 @@ export interface Database {
           kcal_per_serving?: number | null;
           ingredients: RecipeIngredient[];
           steps: string[];
+          notes?: string | null;
           source?: string | null;
           created_at?: string;
         };
@@ -64,6 +66,7 @@ export interface Database {
           kcal_per_serving?: number | null;
           ingredients?: RecipeIngredient[];
           steps?: string[];
+          notes?: string | null;
           source?: string | null;
           created_at?: string;
         };

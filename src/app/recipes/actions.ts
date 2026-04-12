@@ -13,6 +13,7 @@ export async function createRecipe(data: {
   kcal_per_serving: number | null;
   ingredients: RecipeIngredient[];
   steps: string[];
+  notes: string | null;
 }) {
   await db.recipes.create({ ...data, source: "manual" });
   revalidatePath("/recipes");
@@ -29,6 +30,7 @@ export async function updateRecipe(
     kcal_per_serving: number | null;
     ingredients: RecipeIngredient[];
     steps: string[];
+    notes: string | null;
   }
 ) {
   await db.recipes.update(id, data);

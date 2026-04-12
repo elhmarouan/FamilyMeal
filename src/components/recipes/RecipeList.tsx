@@ -63,6 +63,7 @@ interface FormState {
   kcal_per_serving: string;
   ingredients: IngredientRow[];
   steps: string[];
+  notes: string;
 }
 
 const EMPTY_FORM: FormState = {
@@ -74,6 +75,7 @@ const EMPTY_FORM: FormState = {
   kcal_per_serving: "",
   ingredients: [{ name: "", quantity: "", unit: "piece" }],
   steps: [""],
+  notes: "",
 };
 
 // ─── Sub-components (module-level to avoid remounting) ────────────────────────
@@ -298,6 +300,7 @@ export default function RecipeList({
         kcal_per_serving: form.kcal_per_serving ? parseInt(form.kcal_per_serving, 10) : null,
         ingredients: recipeIngredients,
         steps,
+        notes: form.notes.trim() || null,
       });
       setAdding(false);
       setForm(EMPTY_FORM);
@@ -605,6 +608,18 @@ export default function RecipeList({
                 </svg>
                 Ajouter un ingrédient
               </button>
+            </div>
+
+            {/* Notes */}
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">Notes</label>
+              <textarea
+                value={form.notes}
+                onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+                placeholder="Description, lien YouTube, Instagram…"
+                rows={3}
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 resize-none"
+              />
             </div>
 
             {/* Steps */}

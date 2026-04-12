@@ -62,6 +62,7 @@ interface FormState {
   kcal_per_serving: string;
   ingredients: IngredientRow[];
   steps: string[];
+  notes: string;
 }
 
 function recipeToForm(recipe: Recipe): FormState {
@@ -81,6 +82,7 @@ function recipeToForm(recipe: Recipe): FormState {
           }))
         : [{ name: "", quantity: "", unit: "piece" }],
     steps: recipe.steps.length > 0 ? [...recipe.steps] : [""],
+    notes: recipe.notes ?? "",
   };
 }
 
@@ -171,6 +173,7 @@ export default function RecipeDetail({
       kcal_per_serving: form.kcal_per_serving ? parseInt(form.kcal_per_serving, 10) : null,
       ingredients: recipeIngredients,
       steps,
+      notes: form.notes.trim() || null,
     };
 
     // Optimistic update
@@ -187,6 +190,7 @@ export default function RecipeDetail({
         kcal_per_serving: updatedRecipe.kcal_per_serving,
         ingredients: updatedRecipe.ingredients,
         steps: updatedRecipe.steps,
+        notes: updatedRecipe.notes,
       });
       router.refresh();
     });
@@ -414,6 +418,18 @@ export default function RecipeDetail({
             </button>
           </div>
 
+          {/* Notes */}
+          <div>
+            <label className="block text-xs font-medium text-gray-700 mb-1">Notes</label>
+            <textarea
+              value={form.notes}
+              onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+              placeholder="Description, lien YouTube, Instagram…"
+              rows={3}
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 resize-none"
+            />
+          </div>
+
           {/* Steps */}
           <div>
             <label className="block text-xs font-medium text-gray-700 mb-1">
@@ -591,6 +607,30 @@ export default function RecipeDetail({
           </div>
         )}
       </div>
+
+      {/* Notes */}
+      {recipe.notes && (
+        <section className="mb-8">
+          <h2 className="text-lg font-semibold text-gray-800 mb-3">Notes</h2>
+          <div className="bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm text-gray-700 whitespace-pre-wrap break-words leading-relaxed">
+            {recipe.notes.split(/(https?:\/\/[^\s]+)/g).map((part, i) =>
+              /^https?:\/\//.test(part) ? (
+                <a
+                  key={i}
+                  href={part}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand-600 underline break-all"
+                >
+                  {part}
+                </a>
+              ) : (
+                part
+              )
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Ingredients */}
       <section className="mb-8">
