@@ -14,7 +14,8 @@ export type RecipeType = "adult" | "child" | "shared";
 export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
 
 export type IngredientCategory =
-  | "fruits-legumes"
+  | "fruits"
+  | "legumes"
   | "viandes-poissons"
   | "produits-laitiers"
   | "epicerie-seche"
@@ -25,7 +26,8 @@ export type IngredientCategory =
   | "surgeles";
 
 export const INGREDIENT_CATEGORIES: Record<IngredientCategory, string> = {
-  "fruits-legumes": "🥦 Fruits & légumes",
+  "fruits": "🍎 Fruits",
+  "legumes": "🥦 Légumes",
   "viandes-poissons": "🥩 Viandes & poissons",
   "produits-laitiers": "🥛 Produits laitiers & œufs",
   "epicerie-seche": "🌾 Épicerie sèche",

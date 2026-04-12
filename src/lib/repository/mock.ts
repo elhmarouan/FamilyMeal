@@ -18,7 +18,7 @@ function initStore(): MockStore {
 
   const ingredients: Ingredient[] = [
     { id: "ing-1", name: "Pâtes", category: "epicerie-seche", in_stock: true, created_at: now },
-    { id: "ing-2", name: "Tomates", category: "fruits-legumes", in_stock: true, created_at: now },
+    { id: "ing-2", name: "Tomates", category: "legumes", in_stock: true, created_at: now },
     { id: "ing-3", name: "Escalope de poulet", category: "viandes-poissons", in_stock: false, created_at: now },
     { id: "ing-4", name: "Huile d'olive", category: "condiments-sauces", in_stock: true, created_at: now },
     { id: "ing-5", name: "Œufs", category: "produits-laitiers", in_stock: true, created_at: now },
