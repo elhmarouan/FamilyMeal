@@ -209,6 +209,7 @@ export default function RecipeList({
   const [recipes, setRecipes] = useState(initialRecipes);
   const [filter, setFilter] = useState<MealType | "all">("all");
   const [cuisineFilter, setCuisineFilter] = useState<CuisineType | "all">("all");
+  const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [isPending, startTransition] = useTransition();
@@ -229,14 +230,13 @@ export default function RecipeList({
     new Set(recipes.filter((r) => r.cuisine).map((r) => r.cuisine!))
   );
 
-  const filtered =
-    filter === "all" && cuisineFilter === "all"
-      ? recipes
-      : recipes.filter(
-          (r) =>
-            (filter === "all" || r.meal_types.includes(filter)) &&
-            (cuisineFilter === "all" || r.cuisine === cuisineFilter)
-        );
+  const searchTerm = search.trim().toLowerCase();
+  const filtered = recipes.filter(
+    (r) =>
+      (filter === "all" || r.meal_types.includes(filter)) &&
+      (cuisineFilter === "all" || r.cuisine === cuisineFilter) &&
+      (searchTerm === "" || r.title.toLowerCase().includes(searchTerm))
+  );
 
   // ─── Form helpers ──────────────────────────────────────────────────────────
 
@@ -316,6 +316,36 @@ export default function RecipeList({
 
   return (
     <div>
+      {/* Search bar */}
+      <div className="relative mb-4">
+        <svg
+          className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+        </svg>
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Rechercher une recette…"
+          className="w-full pl-9 pr-9 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-400 placeholder:text-gray-400"
+        />
+        {search && (
+          <button
+            onClick={() => setSearch("")}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            aria-label="Effacer la recherche"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        )}
+      </div>
+
       {/* Filters + add button */}
       <div className="flex items-start gap-3 mb-5">
         <div className="flex-1 min-w-0 space-y-2">
@@ -664,6 +694,8 @@ export default function RecipeList({
                 Créer la première →
               </button>
             </p>
+          ) : searchTerm ? (
+            <p>Aucune recette ne correspond à &ldquo;{search}&rdquo;.</p>
           ) : (
             <p>Aucune recette dans cette catégorie.</p>
           )}
