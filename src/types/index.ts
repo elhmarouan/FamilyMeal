@@ -99,6 +99,7 @@ export interface Recipe {
   kcal_per_serving: number | null;
   ingredients: RecipeIngredient[];
   steps: string[];
+  tags: string[];
   notes: string | null;
   source: string | null;
   created_at: string;

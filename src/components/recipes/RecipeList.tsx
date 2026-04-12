@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import type { CuisineType, Ingredient, MealType, Recipe, RecipeIngredient, Unit } from "@/types";
 import { CUISINE_LABELS, INGREDIENT_CATEGORIES, MEAL_TYPE_LABELS } from "@/types";
 import { createRecipe, deleteRecipe } from "@/app/recipes/actions";
+import { TagInput } from "./TagInput";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -63,6 +64,7 @@ interface FormState {
   kcal_per_serving: string;
   ingredients: IngredientRow[];
   steps: string[];
+  tags: string[];
   notes: string;
 }
 
@@ -75,6 +77,7 @@ const EMPTY_FORM: FormState = {
   kcal_per_serving: "",
   ingredients: [{ name: "", quantity: "", unit: "piece" }],
   steps: [""],
+  tags: [],
   notes: "",
 };
 
@@ -115,7 +118,7 @@ function RecipeCard({
   return (
     <Link
       href={`/recipes/${recipe.id}`}
-      className="block bg-white border border-gray-200 rounded-xl overflow-hidden hover:border-brand-300 hover:shadow-sm transition-all group"
+      className="block bg-white border border-gray-200 rounded-xl overflow-hidden hover:border-brand-300 hover:shadow-sm transition-[border-color,box-shadow] group"
     >
       {/* Image / placeholder */}
       <div className="relative aspect-video">
@@ -174,6 +177,16 @@ function RecipeCard({
           </div>
         )}
 
+        {recipe.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1 mb-2">
+            {recipe.tags.map((tag) => (
+              <span key={tag} className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs rounded-full">
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+
         <div className="flex items-center gap-3 text-xs text-gray-500">
           {recipe.prep_time != null && (
             <span className="flex items-center gap-1">
@@ -211,6 +224,7 @@ export default function RecipeList({
   const [recipes, setRecipes] = useState(initialRecipes);
   const [filter, setFilter] = useState<MealType | "all">("all");
   const [cuisineFilter, setCuisineFilter] = useState<CuisineType | "all">("all");
+  const [activeTags, setActiveTags] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
@@ -231,12 +245,14 @@ export default function RecipeList({
   const usedCuisines = Array.from(
     new Set(recipes.filter((r) => r.cuisine).map((r) => r.cuisine!))
   );
+  const allTags = Array.from(new Set(recipes.flatMap((r) => r.tags)));
 
   const searchTerm = search.trim().toLowerCase();
   const filtered = recipes.filter(
     (r) =>
       (filter === "all" || r.meal_types.includes(filter)) &&
       (cuisineFilter === "all" || r.cuisine === cuisineFilter) &&
+      (activeTags.length === 0 || activeTags.every((t) => r.tags.includes(t))) &&
       (searchTerm === "" || r.title.toLowerCase().includes(searchTerm))
   );
 
@@ -300,6 +316,7 @@ export default function RecipeList({
         kcal_per_serving: form.kcal_per_serving ? parseInt(form.kcal_per_serving, 10) : null,
         ingredients: recipeIngredients,
         steps,
+        tags: form.tags,
         notes: form.notes.trim() || null,
       });
       setAdding(false);
@@ -384,6 +401,41 @@ export default function RecipeList({
                     {CUISINE_LABELS[c]}
                   </FilterPill>
                 ))}
+              </div>
+            </div>
+          )}
+          {/* Tag filters */}
+          {allTags.length > 0 && (
+            <div className="overflow-x-auto">
+              <div className="flex items-center gap-2 pb-1 min-w-max">
+                {allTags.map((tag) => {
+                  const active = activeTags.includes(tag);
+                  return (
+                    <button
+                      key={tag}
+                      onClick={() =>
+                        setActiveTags((prev) =>
+                          active ? prev.filter((t) => t !== tag) : [...prev, tag]
+                        )
+                      }
+                      className={`flex-shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                        active
+                          ? "bg-gray-700 text-white"
+                          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                      }`}
+                    >
+                      {tag}
+                    </button>
+                  );
+                })}
+                {activeTags.length > 0 && (
+                  <button
+                    onClick={() => setActiveTags([])}
+                    className="flex-shrink-0 px-2 py-1.5 text-xs text-gray-400 hover:text-gray-600 transition-colors"
+                  >
+                    Effacer
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -608,6 +660,16 @@ export default function RecipeList({
                 </svg>
                 Ajouter un ingrédient
               </button>
+            </div>
+
+            {/* Tags */}
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">Tags</label>
+              <TagInput
+                value={form.tags}
+                onChange={(tags) => setForm((f) => ({ ...f, tags }))}
+                allTags={allTags}
+              />
             </div>
 
             {/* Notes */}

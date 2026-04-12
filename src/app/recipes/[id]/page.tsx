@@ -11,11 +11,14 @@ export default async function RecipeDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [recipe, ingredients] = await Promise.all([
+  const [recipe, ingredients, allRecipes] = await Promise.all([
     db.recipes.get(id),
     db.ingredients.list(),
+    db.recipes.list(),
   ]);
   if (!recipe) notFound();
+
+  const allTags = Array.from(new Set(allRecipes.flatMap((r) => r.tags)));
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -29,7 +32,7 @@ export default async function RecipeDetailPage({
         Retour aux recettes
       </Link>
 
-      <RecipeDetail initialRecipe={recipe} ingredients={ingredients} />
+      <RecipeDetail initialRecipe={recipe} ingredients={ingredients} allTags={allTags} />
     </div>
   );
 }

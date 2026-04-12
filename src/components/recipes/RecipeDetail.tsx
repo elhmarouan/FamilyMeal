@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { CuisineType, Ingredient, MealType, Recipe, RecipeIngredient, Unit } from "@/types";
 import { CUISINE_LABELS, INGREDIENT_CATEGORIES, MEAL_TYPE_LABELS } from "@/types";
 import { updateRecipe } from "@/app/recipes/actions";
+import { TagInput } from "./TagInput";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -62,6 +63,7 @@ interface FormState {
   kcal_per_serving: string;
   ingredients: IngredientRow[];
   steps: string[];
+  tags: string[];
   notes: string;
 }
 
@@ -82,6 +84,7 @@ function recipeToForm(recipe: Recipe): FormState {
           }))
         : [{ name: "", quantity: "", unit: "piece" }],
     steps: recipe.steps.length > 0 ? [...recipe.steps] : [""],
+    tags: [...recipe.tags],
     notes: recipe.notes ?? "",
   };
 }
@@ -91,9 +94,11 @@ function recipeToForm(recipe: Recipe): FormState {
 export default function RecipeDetail({
   initialRecipe,
   ingredients,
+  allTags = [],
 }: {
   initialRecipe: Recipe;
   ingredients: Ingredient[];
+  allTags?: string[];
 }) {
   const router = useRouter();
   const [recipe, setRecipe] = useState(initialRecipe);
@@ -173,6 +178,7 @@ export default function RecipeDetail({
       kcal_per_serving: form.kcal_per_serving ? parseInt(form.kcal_per_serving, 10) : null,
       ingredients: recipeIngredients,
       steps,
+      tags: form.tags,
       notes: form.notes.trim() || null,
     };
 
@@ -190,6 +196,7 @@ export default function RecipeDetail({
         kcal_per_serving: updatedRecipe.kcal_per_serving,
         ingredients: updatedRecipe.ingredients,
         steps: updatedRecipe.steps,
+        tags: updatedRecipe.tags,
         notes: updatedRecipe.notes,
       });
       router.refresh();
@@ -418,6 +425,16 @@ export default function RecipeDetail({
             </button>
           </div>
 
+          {/* Tags */}
+          <div>
+            <label className="block text-xs font-medium text-gray-700 mb-1">Tags</label>
+            <TagInput
+              value={form.tags}
+              onChange={(tags) => setForm((f) => ({ ...f, tags }))}
+              allTags={allTags}
+            />
+          </div>
+
           {/* Notes */}
           <div>
             <label className="block text-xs font-medium text-gray-700 mb-1">Notes</label>
@@ -574,6 +591,17 @@ export default function RecipeDetail({
                 {CUISINE_LABELS[recipe.cuisine]}
               </span>
             )}
+          </div>
+        )}
+
+        {/* Tags */}
+        {recipe.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-4">
+            {recipe.tags.map((tag) => (
+              <span key={tag} className="px-2.5 py-1 bg-gray-100 text-gray-600 text-sm rounded-full">
+                {tag}
+              </span>
+            ))}
           </div>
         )}
 

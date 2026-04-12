@@ -13,6 +13,7 @@ export async function createRecipe(data: {
   kcal_per_serving: number | null;
   ingredients: RecipeIngredient[];
   steps: string[];
+  tags: string[];
   notes: string | null;
 }) {
   await db.recipes.create({ ...data, source: "manual" });
@@ -30,6 +31,7 @@ export async function updateRecipe(
     kcal_per_serving: number | null;
     ingredients: RecipeIngredient[];
     steps: string[];
+    tags: string[];
     notes: string | null;
   }
 ) {
