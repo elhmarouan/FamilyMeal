@@ -157,9 +157,12 @@ function IngredientRow({
 
 type StockFilter = "tous" | "en-stock" | "epuise";
 
+// "uncategorized" is used when adding to the "Sans catégorie" bucket
+type AddingKey = IngredientCategory | "uncategorized";
+
 export default function IngredientList({ ingredients }: { ingredients: Ingredient[] }) {
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [addingKey, setAddingKey] = useState<AddingKey | null>(null);
   const [activeFilter, setActiveFilter] = useState<IngredientCategory | "tous">("tous");
   const [stockFilter, setStockFilter] = useState<StockFilter>("tous");
   const [isPending, startTransition] = useTransition();
@@ -182,13 +185,18 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
       : ingredients.filter((i) => i.category === activeFilter)
   );
 
+  function startAdding(key: AddingKey) {
+    setAddingKey(key);
+    setEditingId(null);
+  }
+
   function handleAdd(name: string, category: IngredientCategory | "") {
     const fd = new FormData();
     fd.set("name", name);
     if (category) fd.set("category", category);
     startTransition(async () => {
       await createIngredient(fd);
-      setAdding(false);
+      setAddingKey(null);
     });
   }
 
@@ -221,7 +229,7 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
       <IngredientRow
         key={ingredient.id}
         ingredient={ingredient}
-        onEdit={() => { setEditingId(ingredient.id); setAdding(false); }}
+        onEdit={() => { setEditingId(ingredient.id); setAddingKey(null); }}
         onDelete={() => startTransition(() => deleteIngredient(ingredient.id))}
         onToggle={(val) => startTransition(() => toggleIngredient(ingredient.id, val))}
         disabled={isPending}
@@ -229,9 +237,45 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
     );
   }
 
+  // Inline "+ Ajouter" button row
+  function addButtonRow(key: AddingKey) {
+    return (
+      <tr key={`add-btn-${key}`}>
+        <td colSpan={3} className="px-4 py-2 border-t border-gray-50">
+          <button
+            onClick={() => startAdding(key)}
+            disabled={isPending}
+            className="flex items-center gap-1 text-xs text-gray-400 hover:text-brand-600 disabled:opacity-40 transition-colors"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clipRule="evenodd" />
+            </svg>
+            Ajouter un ingrédient
+          </button>
+        </td>
+      </tr>
+    );
+  }
+
+  // Form row or + button, depending on whether this key is active
+  function addRowForKey(key: AddingKey, prefilledCategory: IngredientCategory | "") {
+    if (addingKey === key) {
+      return (
+        <FormRow
+          key={`form-${key}`}
+          initial={{ name: "", category: prefilledCategory }}
+          onSave={handleAdd}
+          onCancel={() => setAddingKey(null)}
+          disabled={isPending}
+        />
+      );
+    }
+    return addButtonRow(key);
+  }
+
   return (
     <div className="space-y-4">
-      {/* Header — stacks on mobile */}
+      {/* Header */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-gray-500">
           <span className="text-green-600 font-medium">{inStock} en stock</span>
@@ -240,25 +284,14 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
             {outOfStock} épuisé{outOfStock !== 1 ? "s" : ""}
           </span>
         </p>
-        {!adding && (
-          <div className="flex items-center gap-3">
-            {outOfStock > 0 && (
-              <button
-                onClick={() => startTransition(generateShoppingList)}
-                disabled={isPending}
-                className="text-sm text-gray-500 hover:text-brand-600 disabled:opacity-40"
-              >
-                🛒 Générer la liste de courses
-              </button>
-            )}
-            <button
-              onClick={() => { setAdding(true); setEditingId(null); setActiveFilter("tous"); setStockFilter("tous"); }}
-              disabled={isPending}
-              className="text-sm font-medium text-brand-600 hover:text-brand-800 disabled:opacity-40"
-            >
-              + Ajouter un ingrédient
-            </button>
-          </div>
+        {outOfStock > 0 && (
+          <button
+            onClick={() => startTransition(generateShoppingList)}
+            disabled={isPending}
+            className="text-sm text-gray-500 hover:text-brand-600 disabled:opacity-40"
+          >
+            🛒 Générer la liste de courses
+          </button>
         )}
       </div>
 
@@ -334,20 +367,13 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
             </tr>
           </thead>
           <tbody>
-            {adding && (
-              <FormRow
-                onSave={handleAdd}
-                onCancel={() => setAdding(false)}
-                disabled={isPending}
-              />
-            )}
-
             {isGrouped ? (
-              // ── Grouped view ──────────────────────────────────────────────
+              // ── Grouped view — + button at the bottom of each category ────────
               <>
                 {usedCategories.map((cat) => {
                   const rows = applyStockFilter(ingredients.filter((i) => i.category === cat));
-                  if (rows.length === 0) return null;
+                  const isAddingHere = addingKey === cat;
+                  if (rows.length === 0 && !isAddingHere) return null;
                   return (
                     <React.Fragment key={cat}>
                       <tr className="border-t border-brand-100 bg-brand-50">
@@ -359,12 +385,14 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
                         </td>
                       </tr>
                       {rows.map((i) => renderRow(i))}
+                      {addRowForKey(cat, cat)}
                     </React.Fragment>
                   );
                 })}
                 {(() => {
                   const rows = applyStockFilter(uncategorized);
-                  if (rows.length === 0) return null;
+                  const isAddingHere = addingKey === "uncategorized";
+                  if (rows.length === 0 && !isAddingHere) return null;
                   return (
                     <React.Fragment key="uncategorized">
                       <tr className="border-t border-brand-100 bg-brand-50">
@@ -376,21 +404,42 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
                         </td>
                       </tr>
                       {rows.map((i) => renderRow(i))}
+                      {addRowForKey("uncategorized", "")}
                     </React.Fragment>
                   );
                 })()}
               </>
             ) : (
-              // ── Flat / filtered view ──────────────────────────────────────
-              filtered.map((i) => renderRow(i))
+              // ── Flat / single-category view — + button at the bottom ──────────
+              <>
+                {filtered.map((i) => renderRow(i))}
+                {activeFilter !== "tous"
+                  ? addRowForKey(activeFilter, activeFilter)
+                  : addRowForKey("uncategorized", "")}
+              </>
             )}
 
-            {ingredients.length === 0 && !adding && (
+            {ingredients.length === 0 && addingKey === null && (
               <tr>
                 <td colSpan={3} className="px-4 py-8 text-center text-sm text-gray-400">
-                  Aucun ingrédient pour l&apos;instant. Ajoutez-en un ci-dessus.
+                  Aucun ingrédient pour l&apos;instant.{" "}
+                  <button
+                    onClick={() => startAdding("uncategorized")}
+                    disabled={isPending}
+                    className="text-brand-600 hover:text-brand-800 font-medium disabled:opacity-40"
+                  >
+                    Ajouter le premier →
+                  </button>
                 </td>
               </tr>
+            )}
+            {ingredients.length === 0 && addingKey !== null && (
+              <FormRow
+                initial={{ name: "", category: "" }}
+                onSave={handleAdd}
+                onCancel={() => setAddingKey(null)}
+                disabled={isPending}
+              />
             )}
           </tbody>
         </table>
