@@ -62,6 +62,10 @@ function isToday(d: Date): boolean {
   return toDateStr(d) === toDateStr(new Date());
 }
 
+function isPastDate(d: Date): boolean {
+  return toDateStr(d) < toDateStr(new Date());
+}
+
 interface Props {
   initialMealPlans: MealPlan[];
   initialWeekStart: string;
@@ -242,6 +246,7 @@ export default function WeeklyPlanner({
             {/* Day rows */}
             {weekDays.map((d) => {
               const dateStr = toDateStr(d);
+              const past = isPastDate(d);
               return (
                 <div
                   key={dateStr}
@@ -253,6 +258,8 @@ export default function WeeklyPlanner({
                     className={`flex flex-col items-center justify-center rounded-lg py-1 text-center text-xs font-medium leading-tight ${
                       isToday(d)
                         ? "bg-brand-500 text-white"
+                        : past
+                        ? "bg-gray-50 text-gray-400"
                         : "bg-gray-100 text-gray-600"
                     }`}
                   >
@@ -273,6 +280,7 @@ export default function WeeklyPlanner({
                           <FilledCell
                             plan={plan}
                             gradient={cardGradient(plan.recipe_id)}
+                            readOnly={past}
                             onRemove={() => handleRemove(plan)}
                             onReplace={() =>
                               setPicker({ date: dateStr, mealType })
@@ -280,6 +288,7 @@ export default function WeeklyPlanner({
                           />
                         ) : (
                           <EmptyCell
+                            disabled={past}
                             onClick={() =>
                               setPicker({ date: dateStr, mealType })
                             }
@@ -422,26 +431,31 @@ export default function WeeklyPlanner({
 function FilledCell({
   plan,
   gradient,
+  readOnly,
   onRemove,
   onReplace,
 }: {
   plan: MealPlan;
   gradient: string;
+  readOnly: boolean;
   onRemove: () => void;
   onReplace: () => void;
 }) {
   const title = plan.recipe?.title ?? "Recette";
   return (
-    <div className="relative w-full h-full rounded-lg overflow-hidden group cursor-pointer" onClick={onReplace}>
+    <div
+      className={`relative w-full h-full rounded-lg overflow-hidden group ${readOnly ? "cursor-default" : "cursor-pointer"}`}
+      onClick={readOnly ? undefined : onReplace}
+    >
       {plan.recipe?.image_url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={plan.recipe.image_url}
           alt=""
-          className="absolute inset-0 w-full h-full object-cover"
+          className={`absolute inset-0 w-full h-full object-cover ${readOnly ? "opacity-50 grayscale" : ""}`}
         />
       ) : (
-        <div className={`absolute inset-0 bg-gradient-to-br ${gradient}`} />
+        <div className={`absolute inset-0 bg-gradient-to-br ${gradient} ${readOnly ? "opacity-40" : ""}`} />
       )}
       {/* Text overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end p-1.5">
@@ -449,34 +463,41 @@ function FilledCell({
           {title}
         </span>
       </div>
-      {/* Remove button */}
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          onRemove();
-        }}
-        className="absolute top-1 right-1 w-5 h-5 bg-white/80 hover:bg-white rounded-full items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hidden sm:flex"
-        title="Retirer"
-      >
-        <svg
-          className="w-3 h-3 text-gray-700"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
+      {/* Remove button — hidden for past dates */}
+      {!readOnly && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove();
+          }}
+          className="absolute top-1 right-1 w-5 h-5 bg-white/80 hover:bg-white rounded-full items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hidden sm:flex"
+          title="Retirer"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2.5}
-            d="M6 18L18 6M6 6l12 12"
-          />
-        </svg>
-      </button>
+          <svg
+            className="w-3 h-3 text-gray-700"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2.5}
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }
 
-function EmptyCell({ onClick }: { onClick: () => void }) {
+function EmptyCell({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
+  if (disabled) {
+    return (
+      <div className="w-full h-full rounded-lg border border-dashed border-gray-100 bg-gray-50/50" />
+    );
+  }
   return (
     <button
       onClick={onClick}
