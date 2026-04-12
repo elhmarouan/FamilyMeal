@@ -9,13 +9,14 @@ import {
   removeMealPlan,
 } from "@/app/meal-plan/actions";
 
-const MEAL_TYPES: MealType[] = ["breakfast", "lunch", "dinner", "snack"];
+const MEAL_TYPES: MealType[] = ["breakfast", "lunch", "dinner", "snack", "dessert"];
 
 const MEAL_TYPE_EMOJIS: Record<MealType, string> = {
   breakfast: "☀️",
   lunch: "🍽️",
   dinner: "🌙",
   snack: "🍎",
+  dessert: "🍰",
 };
 
 const CARD_GRADIENTS = [

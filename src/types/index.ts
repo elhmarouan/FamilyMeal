@@ -9,13 +9,14 @@ export type Unit =
   | "piece"
   | "bunch";
 
-export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
+export type MealType = "breakfast" | "lunch" | "dinner" | "snack" | "dessert";
 
 export const MEAL_TYPE_LABELS: Record<MealType, string> = {
   breakfast: "Petit-déj",
   lunch: "Déjeuner",
   dinner: "Dîner",
   snack: "Snack",
+  dessert: "Dessert",
 };
 
 export type IngredientCategory =

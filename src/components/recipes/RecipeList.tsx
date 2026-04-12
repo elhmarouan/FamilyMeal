@@ -15,9 +15,10 @@ const MEAL_TYPE_EMOJIS: Record<MealType, string> = {
   lunch: "🍽️",
   dinner: "🌙",
   snack: "🍎",
+  dessert: "🍰",
 };
 
-const ALL_MEAL_TYPES: MealType[] = ["breakfast", "lunch", "dinner", "snack"];
+const ALL_MEAL_TYPES: MealType[] = ["breakfast", "lunch", "dinner", "snack", "dessert"];
 
 const UNITS: Unit[] = ["g", "kg", "ml", "l", "tsp", "tbsp", "cup", "piece", "bunch"];
 
