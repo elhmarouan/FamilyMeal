@@ -1,6 +1,8 @@
 import IngredientList from "@/components/ingredients/IngredientList";
 import { db } from "@/lib/repository";
 
+export const dynamic = "force-dynamic";
+
 export default async function IngredientsPage() {
   const ingredients = await db.ingredients.list();
 

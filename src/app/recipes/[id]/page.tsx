@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/repository";
 import RecipeDetail from "@/components/recipes/RecipeDetail";
 
+export const dynamic = "force-dynamic";
+
 export default async function RecipeDetailPage({
   params,
 }: {

@@ -1,6 +1,8 @@
 import { db } from "@/lib/repository";
 import Link from "next/link";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const [ingredients, shoppingItems] = await Promise.all([
     db.ingredients.list(),

@@ -1,6 +1,8 @@
 import { db } from "@/lib/repository";
 import ShoppingList from "@/components/shopping/ShoppingList";
 
+export const dynamic = "force-dynamic";
+
 export default async function ShoppingPage() {
   const items = await db.shoppingItems.list();
 

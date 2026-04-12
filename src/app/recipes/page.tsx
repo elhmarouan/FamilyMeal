@@ -1,6 +1,8 @@
 import { db } from "@/lib/repository";
 import RecipeList from "@/components/recipes/RecipeList";
 
+export const dynamic = "force-dynamic";
+
 export default async function RecipesPage() {
   const [recipes, ingredients] = await Promise.all([
     db.recipes.list(),
