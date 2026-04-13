@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 const links = [
   { href: "/",            label: "Accueil",      icon: "🏠" },
@@ -14,6 +14,15 @@ const links = [
 
 export default function Navigation() {
   const pathname = usePathname();
+  const router = useRouter();
+
+  if (pathname === "/login") return null;
+
+  async function handleLogout() {
+    await fetch("/api/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh();
+  }
 
   return (
     <>
@@ -37,14 +46,27 @@ export default function Navigation() {
               {link.label}
             </Link>
           ))}
+          <button
+            onClick={handleLogout}
+            className="ml-auto text-xs text-gray-400 hover:text-gray-600 transition-colors px-2 py-1"
+          >
+            Déconnexion
+          </button>
         </div>
       </nav>
 
-      {/* ── Mobile top bar (logo only) ──────────────────────────────────── */}
+      {/* ── Mobile top bar (logo + logout) ─────────────────────────────── */}
       <nav className="md:hidden bg-white border-b border-gray-200">
         <div className="px-4 h-12 flex items-center gap-2">
           <Image src="/app-icon-preview.svg" alt="FamilyMeal" width={24} height={24} className="rounded-md" />
           <span className="font-bold text-brand-600">FamilyMeal</span>
+          <button
+            onClick={handleLogout}
+            className="ml-auto text-xs text-gray-400 hover:text-gray-600 transition-colors p-1"
+            title="Déconnexion"
+          >
+            Déconnexion
+          </button>
         </div>
       </nav>
 
