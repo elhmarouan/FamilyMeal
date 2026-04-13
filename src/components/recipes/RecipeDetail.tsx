@@ -661,24 +661,44 @@ export default function RecipeDetail({
       )}
 
       {/* Ingredients */}
-      <section className="mb-8">
-        <h2 className="text-lg font-semibold text-gray-800 mb-3">
-          Ingrédients
-          <span className="ml-2 text-sm font-normal text-gray-400">
-            ({recipe.ingredients.length})
-          </span>
-        </h2>
-        <ul className="divide-y divide-gray-100 border border-gray-100 rounded-xl overflow-hidden">
-          {recipe.ingredients.map((ing, i) => (
-            <li key={i} className="flex items-center justify-between px-4 py-3 bg-white">
-              <span className="text-gray-800">{ing.name}</span>
-              <span className="text-sm text-gray-500">
-                {ing.quantity} {UNIT_LABELS[ing.unit]}
+      {(() => {
+        const stockIndex = new Map(
+          ingredients.map((i) => [i.name.toLowerCase(), i.in_stock])
+        );
+        return (
+          <section className="mb-8">
+            <h2 className="text-lg font-semibold text-gray-800 mb-3">
+              Ingrédients
+              <span className="ml-2 text-sm font-normal text-gray-400">
+                ({recipe.ingredients.length})
               </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+            </h2>
+            <ul className="divide-y divide-gray-100 border border-gray-100 rounded-xl overflow-hidden">
+              {recipe.ingredients.map((ing, i) => {
+                const inStock = stockIndex.get(ing.name.toLowerCase());
+                return (
+                  <li key={i} className="flex items-center gap-3 px-4 py-3 bg-white">
+                    <span className="flex-1 text-gray-800">{ing.name}</span>
+                    <span className="text-sm text-gray-500 shrink-0">
+                      {ing.quantity} {UNIT_LABELS[ing.unit]}
+                    </span>
+                    {inStock === true && (
+                      <span className="shrink-0 text-xs font-medium px-2 py-0.5 rounded-full bg-green-50 text-green-700">
+                        En stock
+                      </span>
+                    )}
+                    {inStock === false && (
+                      <span className="shrink-0 text-xs font-medium px-2 py-0.5 rounded-full bg-red-50 text-red-600">
+                        Épuisé
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })()}
 
       {/* Steps */}
       <section>
