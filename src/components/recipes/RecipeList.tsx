@@ -243,6 +243,7 @@ export default function RecipeList({
   const [cuisineFilter, setCuisineFilter] = useState<CuisineType | "all">("all");
   const [activeTags, setActiveTags] = useState<string[]>([]);
   const [search, setSearch] = useState("");
+  const [showOnlyReady, setShowOnlyReady] = useState(false);
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [isPending, startTransition] = useTransition();
@@ -269,13 +270,18 @@ export default function RecipeList({
   const allTags = Array.from(new Set(recipes.flatMap((r) => r.tags)));
 
   const searchTerm = search.trim().toLowerCase();
-  const filtered = recipes.filter(
-    (r) =>
-      (filter === "all" || r.meal_types.includes(filter)) &&
-      (cuisineFilter === "all" || r.cuisine === cuisineFilter) &&
-      (activeTags.length === 0 || activeTags.every((t) => r.tags.includes(t))) &&
-      (searchTerm === "" || r.title.toLowerCase().includes(searchTerm))
-  );
+  const filtered = recipes.filter((r) => {
+    if (filter !== "all" && !r.meal_types.includes(filter)) return false;
+    if (cuisineFilter !== "all" && r.cuisine !== cuisineFilter) return false;
+    if (activeTags.length > 0 && !activeTags.every((t) => r.tags.includes(t))) return false;
+    if (searchTerm && !r.title.toLowerCase().includes(searchTerm)) return false;
+    if (showOnlyReady) {
+      const tracked = r.ingredients.filter((ing) => stockIndex.has(ing.name.toLowerCase()));
+      if (tracked.length === 0) return false;
+      if (tracked.some((ing) => stockIndex.get(ing.name.toLowerCase()) === false)) return false;
+    }
+    return true;
+  });
 
   // ─── Form helpers ──────────────────────────────────────────────────────────
 
@@ -401,6 +407,17 @@ export default function RecipeList({
                   {MEAL_TYPE_EMOJIS[mt]} {MEAL_TYPE_LABELS[mt]}
                 </FilterPill>
               ))}
+              <button
+                onClick={() => setShowOnlyReady((v) => !v)}
+                className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                  showOnlyReady
+                    ? "bg-green-500 text-white"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                }`}
+              >
+                <span>✓</span>
+                <span>Réalisable maintenant</span>
+              </button>
             </div>
           </div>
           {/* Cuisine filters */}
