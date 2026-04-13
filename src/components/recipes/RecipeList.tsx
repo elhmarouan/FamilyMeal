@@ -110,11 +110,20 @@ function RecipeCard({
   recipe,
   isPending,
   onDelete,
+  stockIndex,
 }: {
   recipe: Recipe;
   isPending: boolean;
   onDelete: (id: string) => void;
+  stockIndex: Map<string, boolean>;
 }) {
+  const tracked = recipe.ingredients.filter(
+    (ing) => stockIndex.has(ing.name.toLowerCase())
+  );
+  const outOfStock = tracked.filter(
+    (ing) => stockIndex.get(ing.name.toLowerCase()) === false
+  ).length;
+  const allReady = tracked.length > 0 && outOfStock === 0;
   return (
     <Link
       href={`/recipes/${recipe.id}`}
@@ -205,6 +214,14 @@ function RecipeCard({
             <span>🔥 {recipe.kcal_per_serving} kcal</span>
           )}
           <span className="ml-auto text-gray-400">{recipe.ingredients.length} ingr.</span>
+          {outOfStock > 0 && (
+            <span className="font-medium text-red-500">
+              {outOfStock} manquant{outOfStock > 1 ? "s" : ""}
+            </span>
+          )}
+          {allReady && (
+            <span className="font-medium text-green-600">Prêt ✓</span>
+          )}
         </div>
       </div>
     </Link>
@@ -241,6 +258,10 @@ export default function RecipeList({
   useEffect(() => {
     setRecipes(initialRecipes);
   }, [initialRecipes]);
+
+  const stockIndex = new Map(
+    ingredients.map((i) => [i.name.toLowerCase(), i.in_stock])
+  );
 
   const usedCuisines = Array.from(
     new Set(recipes.filter((r) => r.cuisine).map((r) => r.cuisine!))
@@ -785,6 +806,7 @@ export default function RecipeList({
               recipe={recipe}
               isPending={isPending}
               onDelete={handleDelete}
+              stockIndex={stockIndex}
             />
           ))}
         </div>
