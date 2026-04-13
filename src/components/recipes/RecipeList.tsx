@@ -8,6 +8,15 @@ import type { CuisineType, Ingredient, MealType, Recipe, RecipeIngredient, Unit 
 import { CUISINE_LABELS, INGREDIENT_CATEGORIES, MEAL_TYPE_LABELS } from "@/types";
 import { createRecipe, deleteRecipe } from "@/app/recipes/actions";
 import { TagInput } from "./TagInput";
+import {
+  Search,
+  X,
+  Plus,
+  Trash2,
+  Clock,
+  Flame,
+  Check,
+} from "lucide-react";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -36,11 +45,11 @@ const UNIT_LABELS: Record<Unit, string> = {
 };
 
 const CARD_GRADIENTS = [
-  "from-orange-100 to-amber-100",
-  "from-green-100 to-emerald-100",
-  "from-blue-100 to-sky-100",
-  "from-purple-100 to-violet-100",
-  "from-rose-100 to-pink-100",
+  "from-orange-200 to-amber-100",
+  "from-green-200 to-emerald-100",
+  "from-blue-200 to-sky-100",
+  "from-purple-200 to-violet-100",
+  "from-rose-200 to-pink-100",
 ];
 
 function cardGradient(id: string) {
@@ -95,11 +104,7 @@ function FilterPill({
   return (
     <button
       onClick={onClick}
-      className={`flex-shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
-        active
-          ? "bg-brand-500 text-white"
-          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-      }`}
+      className={`pill ${active ? "pill-active" : "pill-inactive"}`}
     >
       {children}
     </button>
@@ -127,23 +132,23 @@ function RecipeCard({
   return (
     <Link
       href={`/recipes/${recipe.id}`}
-      className="block bg-white border border-gray-200 rounded-xl overflow-hidden hover:border-brand-300 hover:shadow-sm transition-[border-color,box-shadow] group"
+      className="group card overflow-hidden border-gradient hover:-translate-y-1 hover:shadow-card-hover"
     >
       {/* Image / placeholder */}
-      <div className="relative aspect-video">
+      <div className="relative aspect-video overflow-hidden">
         {recipe.image_url ? (
           <Image
             src={recipe.image_url}
             alt={recipe.title}
             fill
             unoptimized
-            className="object-cover"
+            className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
           />
         ) : (
           <div
             className={`w-full h-full bg-gradient-to-br ${cardGradient(recipe.id)} flex items-center justify-center`}
           >
-            <span className="text-4xl">🍽️</span>
+            <span className="text-4xl opacity-60">🍽️</span>
           </div>
         )}
         {/* Delete — visible on hover */}
@@ -151,35 +156,30 @@ function RecipeCard({
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); onDelete(recipe.id); }}
           disabled={isPending}
           title="Supprimer"
-          className="absolute top-2 right-2 p-1.5 bg-white/80 backdrop-blur-sm rounded-lg text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all disabled:opacity-40"
+          className="absolute top-2.5 right-2.5 p-2 glass rounded-xl text-gray-500 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all duration-200 disabled:opacity-40"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-            />
-          </svg>
+          <Trash2 className="w-4 h-4" />
         </button>
       </div>
 
       {/* Content */}
       <div className="p-4">
-        <h3 className="font-semibold text-gray-800 leading-tight mb-2">{recipe.title}</h3>
+        <h3 className="font-bold text-gray-800 leading-tight mb-2 group-hover:text-brand-700 transition-colors">
+          {recipe.title}
+        </h3>
 
         {(recipe.meal_types.length > 0 || recipe.cuisine) && (
           <div className="flex flex-wrap gap-1 mb-3">
             {recipe.meal_types.map((mt) => (
               <span
                 key={mt}
-                className="px-2 py-0.5 bg-brand-50 text-brand-700 text-xs font-medium rounded-full"
+                className="px-2 py-0.5 bg-brand-50/80 text-brand-700 text-xs font-semibold rounded-full"
               >
                 {MEAL_TYPE_EMOJIS[mt]} {MEAL_TYPE_LABELS[mt]}
               </span>
             ))}
             {recipe.cuisine && (
-              <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-full">
+              <span className="px-2 py-0.5 bg-gray-100/80 text-gray-600 text-xs font-semibold rounded-full">
                 {CUISINE_LABELS[recipe.cuisine]}
               </span>
             )}
@@ -189,7 +189,7 @@ function RecipeCard({
         {recipe.tags.length > 0 && (
           <div className="flex flex-wrap gap-1 mb-2">
             {recipe.tags.map((tag) => (
-              <span key={tag} className="px-2 py-0.5 bg-gray-100 text-gray-500 text-xs rounded-full">
+              <span key={tag} className="px-2 py-0.5 bg-gray-100/60 text-gray-500 text-xs rounded-full">
                 {tag}
               </span>
             ))}
@@ -199,28 +199,27 @@ function RecipeCard({
         <div className="flex items-center gap-3 text-xs text-gray-500">
           {recipe.prep_time != null && (
             <span className="flex items-center gap-1">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
+              <Clock className="w-3.5 h-3.5" />
               {recipe.prep_time} min
             </span>
           )}
           {recipe.kcal_per_serving != null && (
-            <span>🔥 {recipe.kcal_per_serving} kcal</span>
+            <span className="flex items-center gap-1">
+              <Flame className="w-3.5 h-3.5" />
+              {recipe.kcal_per_serving} kcal
+            </span>
           )}
           <span className="ml-auto text-gray-400">{recipe.ingredients.length} ingr.</span>
           {outOfStock > 0 && (
-            <span className="font-medium text-red-500">
+            <span className="font-semibold text-red-500">
               {outOfStock} manquant{outOfStock > 1 ? "s" : ""}
             </span>
           )}
           {allReady && (
-            <span className="font-medium text-green-600">Prêt ✓</span>
+            <span className="flex items-center gap-1 font-semibold text-green-600">
+              <Check className="w-3.5 h-3.5" />
+              Prêt
+            </span>
           )}
         </div>
       </div>
@@ -364,40 +363,31 @@ export default function RecipeList({
   return (
     <div>
       {/* Search bar */}
-      <div className="relative mb-4">
-        <svg
-          className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-        </svg>
+      <div className="relative mb-5">
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Rechercher une recette…"
-          className="w-full pl-9 pr-9 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-400 placeholder:text-gray-400"
+          placeholder="Rechercher une recette..."
+          className="input !pl-10 !pr-10"
         />
         {search && (
           <button
             onClick={() => setSearch("")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 rounded-lg transition-colors"
             aria-label="Effacer la recherche"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <X className="w-4 h-4" />
           </button>
         )}
       </div>
 
       {/* Filters + add button */}
-      <div className="flex items-start gap-3 mb-5">
-        <div className="flex-1 min-w-0 space-y-2">
+      <div className="flex items-start gap-3 mb-6">
+        <div className="flex-1 min-w-0 space-y-2.5">
           {/* Meal type filters */}
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto no-scrollbar">
             <div className="flex gap-2 pb-1 min-w-max">
               <FilterPill active={filter === "all"} onClick={() => setFilter("all")}>
                 Toutes
@@ -409,20 +399,22 @@ export default function RecipeList({
               ))}
               <button
                 onClick={() => setShowOnlyReady((v) => !v)}
-                className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                className={`pill ${
                   showOnlyReady
-                    ? "bg-green-500 text-white"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    ? "bg-green-500 text-white shadow-sm"
+                    : "pill-inactive"
                 }`}
               >
-                <span>✓</span>
-                <span>Réalisable maintenant</span>
+                <span className="flex items-center gap-1.5">
+                  <Check className="w-3.5 h-3.5" />
+                  Réalisable maintenant
+                </span>
               </button>
             </div>
           </div>
           {/* Cuisine filters */}
           {usedCuisines.length > 0 && (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto no-scrollbar">
               <div className="flex gap-2 pb-1 min-w-max">
                 <FilterPill
                   active={cuisineFilter === "all"}
@@ -444,7 +436,7 @@ export default function RecipeList({
           )}
           {/* Tag filters */}
           {allTags.length > 0 && (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto no-scrollbar">
               <div className="flex items-center gap-2 pb-1 min-w-max">
                 {allTags.map((tag) => {
                   const active = activeTags.includes(tag);
@@ -456,10 +448,10 @@ export default function RecipeList({
                           active ? prev.filter((t) => t !== tag) : [...prev, tag]
                         )
                       }
-                      className={`flex-shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                      className={`pill ${
                         active
-                          ? "bg-gray-700 text-white"
-                          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                          ? "bg-gray-800 text-white shadow-sm"
+                          : "pill-inactive"
                       }`}
                     >
                       {tag}
@@ -484,24 +476,22 @@ export default function RecipeList({
             setForm(EMPTY_FORM);
           }}
           disabled={isPending}
-          className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-brand-500 text-white rounded-full text-sm font-medium hover:bg-brand-600 disabled:opacity-40 transition-colors"
+          className="btn-primary flex-shrink-0 !py-2"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
+          <Plus className="w-4 h-4" />
           <span className="hidden sm:inline">Nouvelle recette</span>
         </button>
       </div>
 
       {/* Add form */}
       {adding && (
-        <div className="mb-6 bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
-          <h3 className="text-base font-semibold text-gray-800 mb-4">Nouvelle recette</h3>
+        <div className="mb-8 card p-6 animate-scale-in">
+          <h3 className="text-lg font-bold text-gray-900 mb-5">Nouvelle recette</h3>
 
-          <div className="space-y-4">
+          <div className="space-y-5">
             {/* Title */}
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                 Titre <span className="text-red-400">*</span>
               </label>
               <input
@@ -509,13 +499,13 @@ export default function RecipeList({
                 value={form.title}
                 onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
                 placeholder="Ex : Pâtes bolognaise"
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400"
+                className="input"
               />
             </div>
 
             {/* Meal types */}
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                 Catégories <span className="text-red-400">*</span>
                 <span className="text-gray-400 font-normal ml-1">(plusieurs possibles)</span>
               </label>
@@ -525,10 +515,10 @@ export default function RecipeList({
                     key={mt}
                     type="button"
                     onClick={() => toggleMealType(mt)}
-                    className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+                    className={`pill border ${
                       form.meal_types.includes(mt)
-                        ? "bg-brand-500 text-white border-brand-500"
-                        : "bg-white text-gray-600 border-gray-300 hover:border-brand-400"
+                        ? "pill-active border-transparent"
+                        : "pill-inactive"
                     }`}
                   >
                     {MEAL_TYPE_EMOJIS[mt]} {MEAL_TYPE_LABELS[mt]}
@@ -539,7 +529,7 @@ export default function RecipeList({
 
             {/* Cuisine */}
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Spécialité</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">Spécialité</label>
               <select
                 value={form.cuisine ?? ""}
                 onChange={(e) =>
@@ -548,7 +538,7 @@ export default function RecipeList({
                     cuisine: (e.target.value as CuisineType) || null,
                   }))
                 }
-                className="w-full sm:w-56 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white"
+                className="input !w-full sm:!w-56"
               >
                 <option value="">— Aucune —</option>
                 {(Object.keys(CUISINE_LABELS) as CuisineType[]).map((c) => (
@@ -562,17 +552,17 @@ export default function RecipeList({
             {/* Image URL + prep time + kcal */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-1">
-                <label className="block text-xs font-medium text-gray-700 mb-1">Image URL</label>
+                <label className="block text-xs font-semibold text-gray-600 mb-1.5">Image URL</label>
                 <input
                   type="text"
                   value={form.image_url}
                   onChange={(e) => setForm((f) => ({ ...f, image_url: e.target.value }))}
                   placeholder="https://..."
-                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400"
+                  className="input"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">
+                <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                   Préparation (min)
                 </label>
                 <input
@@ -581,11 +571,11 @@ export default function RecipeList({
                   value={form.prep_time}
                   onChange={(e) => setForm((f) => ({ ...f, prep_time: e.target.value }))}
                   placeholder="30"
-                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400"
+                  className="input"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">
+                <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                   Kcal / portion
                 </label>
                 <input
@@ -594,14 +584,14 @@ export default function RecipeList({
                   value={form.kcal_per_serving}
                   onChange={(e) => setForm((f) => ({ ...f, kcal_per_serving: e.target.value }))}
                   placeholder="450"
-                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400"
+                  className="input"
                 />
               </div>
             </div>
 
             {/* Ingredients */}
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                 Ingrédients <span className="text-red-400">*</span>
               </label>
               <div className="space-y-2">
@@ -618,10 +608,10 @@ export default function RecipeList({
                         onFocus={() => setActiveIngIdx(idx)}
                         onBlur={() => setTimeout(() => setActiveIngIdx(null), 150)}
                         placeholder="Nom de l'ingrédient"
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400"
+                        className="input"
                       />
                       {activeIngIdx === idx && getSuggestions(ing.name).length > 0 && (
-                        <ul className="absolute z-20 left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden max-h-48 overflow-y-auto">
+                        <ul className="absolute z-20 left-0 right-0 top-full mt-1 bg-white/95 backdrop-blur-lg border border-gray-200/80 rounded-xl shadow-elevated overflow-hidden max-h-48 overflow-y-auto">
                           {getSuggestions(ing.name).map((s) => (
                             <li key={s.id}>
                               <button
@@ -630,7 +620,7 @@ export default function RecipeList({
                                   updateIngredient(idx, "name", s.name);
                                   setActiveIngIdx(null);
                                 }}
-                                className="w-full text-left px-3 py-2 text-sm hover:bg-brand-50 flex items-center justify-between gap-2"
+                                className="w-full text-left px-3.5 py-2.5 text-sm hover:bg-brand-50 flex items-center justify-between gap-2 transition-colors"
                               >
                                 <span>{s.name}</span>
                                 {s.category && (
@@ -651,12 +641,12 @@ export default function RecipeList({
                       value={ing.quantity}
                       onChange={(e) => updateIngredient(idx, "quantity", e.target.value)}
                       placeholder="Qté"
-                      className="w-20 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400"
+                      className="input !w-20"
                     />
                     <select
                       value={ing.unit}
                       onChange={(e) => updateIngredient(idx, "unit", e.target.value)}
-                      className="px-2 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white"
+                      className="input !w-auto"
                     >
                       {UNITS.map((u) => (
                         <option key={u} value={u}>
@@ -673,11 +663,9 @@ export default function RecipeList({
                             ingredients: f.ingredients.filter((_, i) => i !== idx),
                           }))
                         }
-                        className="p-1.5 text-gray-400 hover:text-red-500 transition-colors"
+                        className="p-2 text-gray-400 hover:text-red-500 rounded-lg transition-colors"
                       >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
+                        <X className="w-4 h-4" />
                       </button>
                     )}
                   </div>
@@ -691,18 +679,16 @@ export default function RecipeList({
                     ingredients: [...f.ingredients, { name: "", quantity: "", unit: "piece" }],
                   }))
                 }
-                className="mt-2 flex items-center gap-1 text-xs text-gray-400 hover:text-brand-600 transition-colors"
+                className="mt-2.5 flex items-center gap-1.5 text-xs text-gray-400 hover:text-brand-600 transition-colors"
               >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
+                <Plus className="w-3.5 h-3.5" />
                 Ajouter un ingrédient
               </button>
             </div>
 
             {/* Tags */}
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Tags</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">Tags</label>
               <TagInput
                 value={form.tags}
                 onChange={(tags) => setForm((f) => ({ ...f, tags }))}
@@ -712,25 +698,25 @@ export default function RecipeList({
 
             {/* Notes */}
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Notes</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">Notes</label>
               <textarea
                 value={form.notes}
                 onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
-                placeholder="Description, lien YouTube, Instagram…"
+                placeholder="Description, lien YouTube, Instagram..."
                 rows={3}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 resize-none"
+                className="input resize-none"
               />
             </div>
 
             {/* Steps */}
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                 Étapes <span className="text-red-400">*</span>
               </label>
               <div className="space-y-2">
                 {form.steps.map((step, idx) => (
                   <div key={idx} className="flex gap-2 items-start">
-                    <span className="mt-2.5 flex-shrink-0 w-5 h-5 rounded-full bg-brand-100 text-brand-600 text-xs font-semibold flex items-center justify-center">
+                    <span className="mt-2.5 flex-shrink-0 w-6 h-6 rounded-full bg-gradient-to-br from-brand-400 to-brand-500 text-white text-xs font-bold flex items-center justify-center shadow-sm">
                       {idx + 1}
                     </span>
                     <textarea
@@ -738,7 +724,7 @@ export default function RecipeList({
                       onChange={(e) => updateStep(idx, e.target.value)}
                       placeholder={`Étape ${idx + 1}`}
                       rows={2}
-                      className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 resize-none"
+                      className="input flex-1 resize-none"
                     />
                     {form.steps.length > 1 && (
                       <button
@@ -749,11 +735,9 @@ export default function RecipeList({
                             steps: f.steps.filter((_, i) => i !== idx),
                           }))
                         }
-                        className="mt-2 p-1.5 text-gray-400 hover:text-red-500 transition-colors"
+                        className="mt-2 p-2 text-gray-400 hover:text-red-500 rounded-lg transition-colors"
                       >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
+                        <X className="w-4 h-4" />
                       </button>
                     )}
                   </div>
@@ -762,25 +746,23 @@ export default function RecipeList({
               <button
                 type="button"
                 onClick={() => setForm((f) => ({ ...f, steps: [...f.steps, ""] }))}
-                className="mt-2 flex items-center gap-1 text-xs text-gray-400 hover:text-brand-600 transition-colors"
+                className="mt-2.5 flex items-center gap-1.5 text-xs text-gray-400 hover:text-brand-600 transition-colors"
               >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
+                <Plus className="w-3.5 h-3.5" />
                 Ajouter une étape
               </button>
             </div>
           </div>
 
           {/* Form actions */}
-          <div className="mt-5 flex justify-end gap-3">
+          <div className="mt-6 flex justify-end gap-3">
             <button
               type="button"
               onClick={() => {
                 setAdding(false);
                 setForm(EMPTY_FORM);
               }}
-              className="px-4 py-2 text-sm font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+              className="btn-ghost"
             >
               Annuler
             </button>
@@ -788,9 +770,9 @@ export default function RecipeList({
               type="button"
               onClick={handleAdd}
               disabled={isPending || !canSubmit()}
-              className="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 disabled:opacity-40 transition-colors"
+              className="btn-primary"
             >
-              {isPending ? "Enregistrement…" : "Enregistrer"}
+              {isPending ? "Enregistrement..." : "Enregistrer"}
             </button>
           </div>
         </div>
@@ -798,15 +780,15 @@ export default function RecipeList({
 
       {/* Recipe grid */}
       {filtered.length === 0 ? (
-        <div className="text-center py-16 text-gray-400 text-sm">
+        <div className="text-center py-20 text-gray-400 text-sm">
           {recipes.length === 0 ? (
             <p>
               Aucune recette pour l&apos;instant.{" "}
               <button
                 onClick={() => setAdding(true)}
-                className="text-brand-600 underline"
+                className="text-brand-600 font-semibold hover:underline"
               >
-                Créer la première →
+                Créer la première
               </button>
             </p>
           ) : searchTerm ? (
@@ -816,7 +798,7 @@ export default function RecipeList({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filtered.map((recipe) => (
             <RecipeCard
               key={recipe.id}

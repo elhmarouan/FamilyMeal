@@ -8,6 +8,13 @@ import {
   addMealPlan,
   removeMealPlan,
 } from "@/app/meal-plan/actions";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  X,
+  Search,
+} from "lucide-react";
 
 const MEAL_TYPES: MealType[] = ["breakfast", "lunch", "dinner", "snack", "dessert"];
 
@@ -176,26 +183,24 @@ export default function WeeklyPlanner({
   return (
     <div>
       {/* Week navigation */}
-      <div className="flex items-center gap-3 mb-5">
+      <div className="flex items-center gap-3 mb-6">
         <button
           onClick={() => loadWeek(addDays(weekMonday, -7))}
           disabled={isPending}
-          className="p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-500 hover:text-gray-900 disabled:opacity-40"
+          className="p-2.5 rounded-xl hover:bg-white/60 transition-all text-gray-500 hover:text-gray-900 disabled:opacity-40"
           aria-label="Semaine précédente"
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
+          <ChevronLeft className="w-5 h-5" />
         </button>
 
         <div className="flex-1 text-center">
-          <p className="font-semibold text-gray-900 text-sm">{weekLabel}</p>
+          <p className="font-bold text-gray-900 text-sm">{weekLabel}</p>
           {isCurrentWeek ? (
-            <p className="text-xs text-brand-600 font-medium mt-0.5">Semaine actuelle</p>
+            <p className="text-xs text-brand-600 font-semibold mt-0.5">Semaine actuelle</p>
           ) : (
             <button
               onClick={() => loadWeek(getMondayOf(new Date()))}
-              className="text-xs text-brand-600 hover:underline mt-0.5"
+              className="text-xs text-brand-600 hover:underline mt-0.5 font-medium"
             >
               Revenir à cette semaine
             </button>
@@ -205,33 +210,31 @@ export default function WeeklyPlanner({
         <button
           onClick={() => loadWeek(addDays(weekMonday, 7))}
           disabled={isPending}
-          className="p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-500 hover:text-gray-900 disabled:opacity-40"
+          className="p-2.5 rounded-xl hover:bg-white/60 transition-all text-gray-500 hover:text-gray-900 disabled:opacity-40"
           aria-label="Semaine suivante"
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
+          <ChevronRight className="w-5 h-5" />
         </button>
       </div>
 
       {/* Calendar grid */}
       <div
-        className={`transition-opacity duration-150 ${
+        className={`transition-opacity duration-200 ${
           isPending ? "opacity-50 pointer-events-none" : ""
         }`}
       >
-        <div className="overflow-x-auto -mx-4 px-4 pb-2">
+        <div className="overflow-x-auto -mx-4 px-4 pb-2 no-scrollbar">
           <div style={{ minWidth: "480px" }}>
             {/* Meal type headers */}
             <div
-              className="grid gap-1 mb-2"
+              className="grid gap-1.5 mb-2"
               style={{ gridTemplateColumns: "80px repeat(5, 1fr)" }}
             >
               <div />
               {MEAL_TYPES.map((mealType) => (
                 <div
                   key={mealType}
-                  className="rounded-lg py-1.5 text-center text-xs font-medium leading-tight bg-gray-100 text-gray-600"
+                  className="rounded-xl py-2 text-center text-xs font-semibold leading-tight bg-white/60 text-gray-600 backdrop-blur-sm"
                 >
                   <div className="text-base leading-none">
                     {MEAL_TYPE_EMOJIS[mealType]}
@@ -250,17 +253,17 @@ export default function WeeklyPlanner({
               return (
                 <div
                   key={dateStr}
-                  className="grid gap-1 mb-1"
+                  className="grid gap-1.5 mb-1.5"
                   style={{ gridTemplateColumns: "80px repeat(5, 1fr)" }}
                 >
                   {/* Day label */}
                   <div
-                    className={`flex flex-col items-center justify-center rounded-lg py-1 text-center text-xs font-medium leading-tight ${
+                    className={`flex flex-col items-center justify-center rounded-xl py-1.5 text-center text-xs font-semibold leading-tight ${
                       isToday(d)
-                        ? "bg-brand-500 text-white"
+                        ? "bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-glow"
                         : past
-                        ? "bg-gray-50 text-gray-400"
-                        : "bg-gray-100 text-gray-600"
+                        ? "bg-gray-50/60 text-gray-400"
+                        : "bg-white/60 text-gray-600"
                     }`}
                   >
                     <div className="capitalize">
@@ -307,19 +310,19 @@ export default function WeeklyPlanner({
       {/* Recipe picker — bottom sheet on mobile, centered modal on desktop */}
       {picker && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/40"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/30 backdrop-blur-sm"
           onClick={() => setPicker(null)}
         >
           <div
-            className="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl shadow-xl flex flex-col"
+            className="bg-white/95 backdrop-blur-xl w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-elevated flex flex-col animate-slide-up sm:animate-scale-in"
             style={{ maxHeight: "70vh" }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="px-4 pt-4 pb-3 border-b border-gray-100 flex-shrink-0">
+            <div className="px-5 pt-5 pb-3 border-b border-gray-100/60 flex-shrink-0">
               <div className="flex items-start justify-between mb-3">
                 <div>
-                  <p className="text-sm font-semibold text-gray-800">
+                  <p className="text-sm font-bold text-gray-900">
                     {MEAL_TYPE_EMOJIS[picker.mealType]}{" "}
                     {MEAL_TYPE_LABELS[picker.mealType]}
                   </p>
@@ -332,37 +335,28 @@ export default function WeeklyPlanner({
                 </div>
                 <button
                   onClick={() => setPicker(null)}
-                  className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100/60 rounded-xl transition-all"
                 >
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M6 18L18 6M6 6l12 12"
-                    />
-                  </svg>
+                  <X className="w-4 h-4" />
                 </button>
               </div>
-              <input
-                ref={searchRef}
-                type="text"
-                placeholder="Rechercher une recette…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent"
-              />
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                <input
+                  ref={searchRef}
+                  type="text"
+                  placeholder="Rechercher une recette..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="input !pl-9"
+                />
+              </div>
             </div>
 
             {/* Recipe list */}
             <div className="overflow-y-auto flex-1 p-2">
               {pickerRecipes.length === 0 ? (
-                <p className="text-sm text-gray-400 text-center py-8">
+                <p className="text-sm text-gray-400 text-center py-10">
                   {search ? "Aucune recette trouvée" : "Aucune recette disponible"}
                 </p>
               ) : (
@@ -370,22 +364,22 @@ export default function WeeklyPlanner({
                   <button
                     key={recipe.id}
                     onClick={() => handleAssignRecipe(recipe.id)}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-brand-50 transition-colors text-left group"
+                    className="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl hover:bg-brand-50/60 transition-all text-left group"
                   >
                     {recipe.image_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={recipe.image_url}
                         alt=""
-                        className="w-10 h-10 rounded-lg object-cover flex-shrink-0"
+                        className="w-10 h-10 rounded-xl object-cover flex-shrink-0"
                       />
                     ) : (
                       <div
-                        className={`w-10 h-10 rounded-lg bg-gradient-to-br ${cardGradient(recipe.id)} flex-shrink-0`}
+                        className={`w-10 h-10 rounded-xl bg-gradient-to-br ${cardGradient(recipe.id)} flex-shrink-0`}
                       />
                     )}
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-800 truncate">
+                      <p className="text-sm font-semibold text-gray-800 truncate">
                         {recipe.title}
                       </p>
                       <p className="text-xs text-gray-400">
@@ -402,19 +396,7 @@ export default function WeeklyPlanner({
                             .join(", ")}
                       </p>
                     </div>
-                    <svg
-                      className="w-4 h-4 text-gray-300 group-hover:text-brand-500 flex-shrink-0 transition-colors"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 4v16m8-8H4"
-                      />
-                    </svg>
+                    <Plus className="w-4 h-4 text-gray-300 group-hover:text-brand-500 flex-shrink-0 transition-colors" />
                   </button>
                 ))
               )}
@@ -444,7 +426,7 @@ function FilledCell({
   const title = plan.recipe?.title ?? "Recette";
   return (
     <div
-      className={`relative w-full h-full rounded-lg overflow-hidden group ${readOnly ? "cursor-default" : "cursor-pointer"}`}
+      className={`relative w-full h-full rounded-xl overflow-hidden group ${readOnly ? "cursor-default" : "cursor-pointer"}`}
       onClick={readOnly ? undefined : onReplace}
     >
       {plan.recipe?.image_url ? (
@@ -459,7 +441,7 @@ function FilledCell({
       )}
       {/* Text overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end p-1.5">
-        <span className="text-white text-[10px] font-medium leading-tight line-clamp-2">
+        <span className="text-white text-[10px] font-semibold leading-tight line-clamp-2">
           {title}
         </span>
       </div>
@@ -470,22 +452,10 @@ function FilledCell({
             e.stopPropagation();
             onRemove();
           }}
-          className="absolute top-1 right-1 w-5 h-5 bg-white/80 hover:bg-white rounded-full items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hidden sm:flex"
+          className="absolute top-1 right-1 w-5 h-5 bg-white/80 hover:bg-white rounded-full items-center justify-center opacity-0 group-hover:opacity-100 transition-all hidden sm:flex"
           title="Retirer"
         >
-          <svg
-            className="w-3 h-3 text-gray-700"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2.5}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
+          <X className="w-3 h-3 text-gray-700" />
         </button>
       )}
     </div>
@@ -495,27 +465,15 @@ function FilledCell({
 function EmptyCell({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
   if (disabled) {
     return (
-      <div className="w-full h-full rounded-lg border border-dashed border-gray-100 bg-gray-50/50" />
+      <div className="w-full h-full rounded-xl border border-dashed border-gray-100 bg-gray-50/30" />
     );
   }
   return (
     <button
       onClick={onClick}
-      className="w-full h-full rounded-lg border border-dashed border-gray-200 flex items-center justify-center hover:border-brand-400 hover:bg-brand-50 transition-colors group focus:outline-none focus:ring-2 focus:ring-brand-400"
+      className="w-full h-full rounded-xl border border-dashed border-gray-200/60 flex items-center justify-center hover:border-brand-400 hover:bg-brand-50/40 transition-all group focus:outline-none focus:ring-2 focus:ring-brand-400"
     >
-      <svg
-        className="w-4 h-4 text-gray-300 group-hover:text-brand-500 transition-colors"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M12 4v16m8-8H4"
-        />
-      </svg>
+      <Plus className="w-4 h-4 text-gray-300 group-hover:text-brand-500 transition-colors" />
     </button>
   );
 }

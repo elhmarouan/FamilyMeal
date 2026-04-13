@@ -7,6 +7,13 @@ import type { CuisineType, Ingredient, MealType, Recipe, RecipeIngredient, Unit 
 import { CUISINE_LABELS, INGREDIENT_CATEGORIES, MEAL_TYPE_LABELS } from "@/types";
 import { updateRecipe } from "@/app/recipes/actions";
 import { TagInput } from "./TagInput";
+import {
+  Pencil,
+  Clock,
+  Flame,
+  Plus,
+  X,
+} from "lucide-react";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -35,11 +42,11 @@ const UNIT_LABELS: Record<Unit, string> = {
 };
 
 const CARD_GRADIENTS = [
-  "from-orange-100 to-amber-100",
-  "from-green-100 to-emerald-100",
-  "from-blue-100 to-sky-100",
-  "from-purple-100 to-violet-100",
-  "from-rose-100 to-pink-100",
+  "from-orange-200 to-amber-100",
+  "from-green-200 to-emerald-100",
+  "from-blue-200 to-sky-100",
+  "from-purple-200 to-violet-100",
+  "from-rose-200 to-pink-100",
 ];
 
 function cardGradient(id: string) {
@@ -213,26 +220,26 @@ export default function RecipeDetail({
 
   if (editing) {
     return (
-      <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
-        <h2 className="text-base font-semibold text-gray-800 mb-4">Modifier la recette</h2>
+      <div className="card p-6 animate-scale-in">
+        <h2 className="text-lg font-bold text-gray-900 mb-5">Modifier la recette</h2>
 
-        <div className="space-y-4">
+        <div className="space-y-5">
           {/* Title */}
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">
+            <label className="block text-xs font-semibold text-gray-600 mb-1.5">
               Titre <span className="text-red-400">*</span>
             </label>
             <input
               type="text"
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400"
+              className="input"
             />
           </div>
 
           {/* Meal types */}
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">
+            <label className="block text-xs font-semibold text-gray-600 mb-1.5">
               Catégories <span className="text-red-400">*</span>
               <span className="text-gray-400 font-normal ml-1">(plusieurs possibles)</span>
             </label>
@@ -242,10 +249,10 @@ export default function RecipeDetail({
                   key={mt}
                   type="button"
                   onClick={() => toggleMealType(mt)}
-                  className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+                  className={`pill border ${
                     form.meal_types.includes(mt)
-                      ? "bg-brand-500 text-white border-brand-500"
-                      : "bg-white text-gray-600 border-gray-300 hover:border-brand-400"
+                      ? "pill-active border-transparent"
+                      : "pill-inactive"
                   }`}
                 >
                   {MEAL_TYPE_EMOJIS[mt]} {MEAL_TYPE_LABELS[mt]}
@@ -256,7 +263,7 @@ export default function RecipeDetail({
 
           {/* Cuisine */}
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Spécialité</label>
+            <label className="block text-xs font-semibold text-gray-600 mb-1.5">Spécialité</label>
             <select
               value={form.cuisine ?? ""}
               onChange={(e) =>
@@ -265,7 +272,7 @@ export default function RecipeDetail({
                   cuisine: (e.target.value as CuisineType) || null,
                 }))
               }
-              className="w-full sm:w-56 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white"
+              className="input !w-full sm:!w-56"
             >
               <option value="">— Aucune —</option>
               {(Object.keys(CUISINE_LABELS) as CuisineType[]).map((c) => (
@@ -279,17 +286,17 @@ export default function RecipeDetail({
           {/* Image URL + prep time + kcal */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-1">
-              <label className="block text-xs font-medium text-gray-700 mb-1">Image URL</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">Image URL</label>
               <input
                 type="text"
                 value={form.image_url}
                 onChange={(e) => setForm((f) => ({ ...f, image_url: e.target.value }))}
                 placeholder="https://..."
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400"
+                className="input"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">
                 Préparation (min)
               </label>
               <input
@@ -298,25 +305,25 @@ export default function RecipeDetail({
                 value={form.prep_time}
                 onChange={(e) => setForm((f) => ({ ...f, prep_time: e.target.value }))}
                 placeholder="30"
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400"
+                className="input"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Kcal / portion</label>
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">Kcal / portion</label>
               <input
                 type="number"
                 min="0"
                 value={form.kcal_per_serving}
                 onChange={(e) => setForm((f) => ({ ...f, kcal_per_serving: e.target.value }))}
                 placeholder="450"
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400"
+                className="input"
               />
             </div>
           </div>
 
           {/* Ingredients */}
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">
+            <label className="block text-xs font-semibold text-gray-600 mb-1.5">
               Ingrédients <span className="text-red-400">*</span>
             </label>
             <div className="space-y-2">
@@ -333,10 +340,10 @@ export default function RecipeDetail({
                       onFocus={() => setActiveIngIdx(idx)}
                       onBlur={() => setTimeout(() => setActiveIngIdx(null), 150)}
                       placeholder="Nom de l'ingrédient"
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400"
+                      className="input"
                     />
                     {activeIngIdx === idx && getSuggestions(ing.name).length > 0 && (
-                      <ul className="absolute z-20 left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden max-h-48 overflow-y-auto">
+                      <ul className="absolute z-20 left-0 right-0 top-full mt-1 bg-white/95 backdrop-blur-lg border border-gray-200/80 rounded-xl shadow-elevated overflow-hidden max-h-48 overflow-y-auto">
                         {getSuggestions(ing.name).map((s) => (
                           <li key={s.id}>
                             <button
@@ -345,7 +352,7 @@ export default function RecipeDetail({
                                 updateIngredient(idx, "name", s.name);
                                 setActiveIngIdx(null);
                               }}
-                              className="w-full text-left px-3 py-2 text-sm hover:bg-brand-50 flex items-center justify-between gap-2"
+                              className="w-full text-left px-3.5 py-2.5 text-sm hover:bg-brand-50 flex items-center justify-between gap-2 transition-colors"
                             >
                               <span>{s.name}</span>
                               {s.category && (
@@ -366,12 +373,12 @@ export default function RecipeDetail({
                     value={ing.quantity}
                     onChange={(e) => updateIngredient(idx, "quantity", e.target.value)}
                     placeholder="Qté"
-                    className="w-20 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400"
+                    className="input !w-20"
                   />
                   <select
                     value={ing.unit}
                     onChange={(e) => updateIngredient(idx, "unit", e.target.value)}
-                    className="px-2 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white"
+                    className="input !w-auto"
                   >
                     {UNITS.map((u) => (
                       <option key={u} value={u}>
@@ -388,16 +395,9 @@ export default function RecipeDetail({
                           ingredients: f.ingredients.filter((_, i) => i !== idx),
                         }))
                       }
-                      className="p-1.5 text-gray-400 hover:text-red-500 transition-colors"
+                      className="p-2 text-gray-400 hover:text-red-500 rounded-lg transition-colors"
                     >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
+                      <X className="w-4 h-4" />
                     </button>
                   )}
                 </div>
@@ -411,23 +411,16 @@ export default function RecipeDetail({
                   ingredients: [...f.ingredients, { name: "", quantity: "", unit: "piece" }],
                 }))
               }
-              className="mt-2 flex items-center gap-1 text-xs text-gray-400 hover:text-brand-600 transition-colors"
+              className="mt-2.5 flex items-center gap-1.5 text-xs text-gray-400 hover:text-brand-600 transition-colors"
             >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
+              <Plus className="w-3.5 h-3.5" />
               Ajouter un ingrédient
             </button>
           </div>
 
           {/* Tags */}
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Tags</label>
+            <label className="block text-xs font-semibold text-gray-600 mb-1.5">Tags</label>
             <TagInput
               value={form.tags}
               onChange={(tags) => setForm((f) => ({ ...f, tags }))}
@@ -437,25 +430,25 @@ export default function RecipeDetail({
 
           {/* Notes */}
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Notes</label>
+            <label className="block text-xs font-semibold text-gray-600 mb-1.5">Notes</label>
             <textarea
               value={form.notes}
               onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
-              placeholder="Description, lien YouTube, Instagram…"
+              placeholder="Description, lien YouTube, Instagram..."
               rows={3}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 resize-none"
+              className="input resize-none"
             />
           </div>
 
           {/* Steps */}
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">
+            <label className="block text-xs font-semibold text-gray-600 mb-1.5">
               Étapes <span className="text-red-400">*</span>
             </label>
             <div className="space-y-2">
               {form.steps.map((step, idx) => (
                 <div key={idx} className="flex gap-2 items-start">
-                  <span className="mt-2.5 flex-shrink-0 w-5 h-5 rounded-full bg-brand-100 text-brand-600 text-xs font-semibold flex items-center justify-center">
+                  <span className="mt-2.5 flex-shrink-0 w-6 h-6 rounded-full bg-gradient-to-br from-brand-400 to-brand-500 text-white text-xs font-bold flex items-center justify-center shadow-sm">
                     {idx + 1}
                   </span>
                   <textarea
@@ -463,7 +456,7 @@ export default function RecipeDetail({
                     onChange={(e) => updateStep(idx, e.target.value)}
                     placeholder={`Étape ${idx + 1}`}
                     rows={2}
-                    className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400 resize-none"
+                    className="input flex-1 resize-none"
                   />
                   {form.steps.length > 1 && (
                     <button
@@ -474,16 +467,9 @@ export default function RecipeDetail({
                           steps: f.steps.filter((_, i) => i !== idx),
                         }))
                       }
-                      className="mt-2 p-1.5 text-gray-400 hover:text-red-500 transition-colors"
+                      className="mt-2 p-2 text-gray-400 hover:text-red-500 rounded-lg transition-colors"
                     >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
+                      <X className="w-4 h-4" />
                     </button>
                   )}
                 </div>
@@ -492,27 +478,20 @@ export default function RecipeDetail({
             <button
               type="button"
               onClick={() => setForm((f) => ({ ...f, steps: [...f.steps, ""] }))}
-              className="mt-2 flex items-center gap-1 text-xs text-gray-400 hover:text-brand-600 transition-colors"
+              className="mt-2.5 flex items-center gap-1.5 text-xs text-gray-400 hover:text-brand-600 transition-colors"
             >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
+              <Plus className="w-3.5 h-3.5" />
               Ajouter une étape
             </button>
           </div>
         </div>
 
         {/* Form actions */}
-        <div className="mt-5 flex justify-end gap-3">
+        <div className="mt-6 flex justify-end gap-3">
           <button
             type="button"
             onClick={handleCancel}
-            className="px-4 py-2 text-sm font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+            className="btn-ghost"
           >
             Annuler
           </button>
@@ -520,9 +499,9 @@ export default function RecipeDetail({
             type="button"
             onClick={handleSave}
             disabled={isPending || !canSubmit()}
-            className="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-lg hover:bg-brand-600 disabled:opacity-40 transition-colors"
+            className="btn-primary"
           >
-            {isPending ? "Enregistrement…" : "Enregistrer"}
+            {isPending ? "Enregistrement..." : "Enregistrer"}
           </button>
         </div>
       </div>
@@ -534,7 +513,7 @@ export default function RecipeDetail({
   return (
     <div>
       {/* Image / placeholder */}
-      <div className="relative aspect-video rounded-xl overflow-hidden mb-6">
+      <div className="relative aspect-video rounded-2xl overflow-hidden mb-8 shadow-card">
         {recipe.image_url ? (
           <Image
             src={recipe.image_url}
@@ -547,30 +526,23 @@ export default function RecipeDetail({
           <div
             className={`w-full h-full bg-gradient-to-br ${cardGradient(recipe.id)} flex items-center justify-center`}
           >
-            <span className="text-6xl">🍽️</span>
+            <span className="text-6xl opacity-60">🍽️</span>
           </div>
         )}
       </div>
 
       {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <h1 className="text-2xl font-bold text-gray-900">{recipe.title}</h1>
+      <div className="mb-8">
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">{recipe.title}</h1>
           <button
             onClick={() => {
               setForm(recipeToForm(recipe));
               setEditing(true);
             }}
-            className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+            className="btn-ghost flex-shrink-0 !bg-white/60"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-              />
-            </svg>
+            <Pencil className="w-4 h-4" />
             Éditer
           </button>
         </div>
@@ -581,13 +553,13 @@ export default function RecipeDetail({
             {recipe.meal_types.map((mt) => (
               <span
                 key={mt}
-                className="px-3 py-1 bg-brand-50 text-brand-700 text-sm font-medium rounded-full"
+                className="px-3 py-1 bg-brand-50/80 text-brand-700 text-sm font-semibold rounded-full"
               >
                 {MEAL_TYPE_EMOJIS[mt]} {MEAL_TYPE_LABELS[mt]}
               </span>
             ))}
             {recipe.cuisine && (
-              <span className="px-3 py-1 bg-gray-100 text-gray-700 text-sm font-medium rounded-full">
+              <span className="px-3 py-1 bg-gray-100/80 text-gray-700 text-sm font-semibold rounded-full">
                 {CUISINE_LABELS[recipe.cuisine]}
               </span>
             )}
@@ -598,7 +570,7 @@ export default function RecipeDetail({
         {recipe.tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-4">
             {recipe.tags.map((tag) => (
-              <span key={tag} className="px-2.5 py-1 bg-gray-100 text-gray-600 text-sm rounded-full">
+              <span key={tag} className="px-2.5 py-1 bg-gray-100/80 text-gray-600 text-sm rounded-full">
                 {tag}
               </span>
             ))}
@@ -607,28 +579,16 @@ export default function RecipeDetail({
 
         {/* Stats row */}
         {(recipe.prep_time != null || recipe.kcal_per_serving != null) && (
-          <div className="flex gap-4 text-sm text-gray-600">
+          <div className="flex gap-5 text-sm text-gray-600">
             {recipe.prep_time != null && (
-              <div className="flex items-center gap-1.5">
-                <svg
-                  className="w-4 h-4 text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-gray-400" />
                 <span>{recipe.prep_time} min</span>
               </div>
             )}
             {recipe.kcal_per_serving != null && (
-              <div className="flex items-center gap-1">
-                <span>🔥</span>
+              <div className="flex items-center gap-2">
+                <Flame className="w-4 h-4 text-gray-400" />
                 <span>{recipe.kcal_per_serving} kcal / portion</span>
               </div>
             )}
@@ -639,8 +599,8 @@ export default function RecipeDetail({
       {/* Notes */}
       {recipe.notes && (
         <section className="mb-8">
-          <h2 className="text-lg font-semibold text-gray-800 mb-3">Notes</h2>
-          <div className="bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-sm text-gray-700 whitespace-pre-wrap break-words leading-relaxed">
+          <h2 className="text-lg font-bold text-gray-900 mb-3">Notes</h2>
+          <div className="card !bg-surface-100/60 px-5 py-4 text-sm text-gray-700 whitespace-pre-wrap break-words leading-relaxed">
             {recipe.notes.split(/(https?:\/\/[^\s]+)/g).map((part, i) =>
               /^https?:\/\//.test(part) ? (
                 <a
@@ -648,7 +608,7 @@ export default function RecipeDetail({
                   href={part}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-brand-600 underline break-all"
+                  className="text-brand-600 underline break-all hover:text-brand-800 transition-colors"
                 >
                   {part}
                 </a>
@@ -667,28 +627,28 @@ export default function RecipeDetail({
         );
         return (
           <section className="mb-8">
-            <h2 className="text-lg font-semibold text-gray-800 mb-3">
+            <h2 className="text-lg font-bold text-gray-900 mb-3">
               Ingrédients
               <span className="ml-2 text-sm font-normal text-gray-400">
                 ({recipe.ingredients.length})
               </span>
             </h2>
-            <ul className="divide-y divide-gray-100 border border-gray-100 rounded-xl overflow-hidden">
+            <ul className="card divide-y divide-gray-100/60 overflow-hidden">
               {recipe.ingredients.map((ing, i) => {
                 const inStock = stockIndex.get(ing.name.toLowerCase());
                 return (
-                  <li key={i} className="flex items-center gap-3 px-4 py-3 bg-white">
-                    <span className="flex-1 text-gray-800">{ing.name}</span>
+                  <li key={i} className="flex items-center gap-3 px-5 py-3.5">
+                    <span className="flex-1 text-gray-800 font-medium">{ing.name}</span>
                     <span className="text-sm text-gray-500 shrink-0">
                       {ing.quantity} {UNIT_LABELS[ing.unit]}
                     </span>
                     {inStock === true && (
-                      <span className="shrink-0 text-xs font-medium px-2 py-0.5 rounded-full bg-green-50 text-green-700">
+                      <span className="shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-green-50 text-green-700">
                         En stock
                       </span>
                     )}
                     {inStock === false && (
-                      <span className="shrink-0 text-xs font-medium px-2 py-0.5 rounded-full bg-red-50 text-red-600">
+                      <span className="shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-red-50 text-red-600">
                         Épuisé
                       </span>
                     )}
@@ -702,14 +662,14 @@ export default function RecipeDetail({
 
       {/* Steps */}
       <section>
-        <h2 className="text-lg font-semibold text-gray-800 mb-4">Préparation</h2>
-        <ol className="space-y-4">
+        <h2 className="text-lg font-bold text-gray-900 mb-5">Préparation</h2>
+        <ol className="space-y-5">
           {recipe.steps.map((step, i) => (
-            <li key={i} className="flex gap-3">
-              <span className="flex-shrink-0 w-7 h-7 rounded-full bg-brand-100 text-brand-600 text-sm font-semibold flex items-center justify-center">
+            <li key={i} className="flex gap-4">
+              <span className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-brand-400 to-brand-500 text-white text-sm font-bold flex items-center justify-center shadow-sm">
                 {i + 1}
               </span>
-              <p className="text-gray-700 leading-relaxed pt-0.5">{step}</p>
+              <p className="text-gray-700 leading-relaxed pt-1">{step}</p>
             </li>
           ))}
         </ol>

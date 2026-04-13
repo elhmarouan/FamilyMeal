@@ -7,8 +7,10 @@ export default async function IngredientsPage() {
   const ingredients = await db.ingredients.list();
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Ingrédients</h1>
+    <div className="animate-fade-in">
+      <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 mb-8">
+        Ingrédients
+      </h1>
       <IngredientList ingredients={ingredients} />
     </div>
   );

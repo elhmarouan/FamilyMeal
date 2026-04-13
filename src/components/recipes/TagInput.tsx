@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { X, Plus } from "lucide-react";
 
 export function TagInput({
   value,
@@ -44,7 +45,7 @@ export function TagInput({
           {value.map((tag) => (
             <span
               key={tag}
-              className="flex items-center gap-1 px-2.5 py-1 bg-brand-100 text-brand-700 text-xs font-medium rounded-full"
+              className="flex items-center gap-1 px-2.5 py-1 bg-brand-100/80 text-brand-700 text-xs font-semibold rounded-full"
             >
               {tag}
               <button
@@ -52,9 +53,7 @@ export function TagInput({
                 onClick={() => remove(tag)}
                 className="ml-0.5 text-brand-400 hover:text-brand-800 transition-colors"
               >
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <X className="w-3 h-3" />
               </button>
             </span>
           ))}
@@ -79,19 +78,20 @@ export function TagInput({
               remove(value[value.length - 1]);
             }
           }}
-          placeholder={value.length === 0 ? "Ex : Healthy, Cheat meal, Rapide…" : "Ajouter un tag…"}
-          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-400"
+          placeholder={value.length === 0 ? "Ex : Healthy, Cheat meal, Rapide..." : "Ajouter un tag..."}
+          className="input"
         />
         {open && (canCreate || suggestions.length > 0) && (
-          <ul className="absolute z-20 left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden max-h-48 overflow-y-auto">
+          <ul className="absolute z-20 left-0 right-0 top-full mt-1 bg-white/95 backdrop-blur-lg border border-gray-200/80 rounded-xl shadow-elevated overflow-hidden max-h-48 overflow-y-auto">
             {canCreate && (
               <li>
                 <button
                   type="button"
                   onMouseDown={() => add(inputTrimmed)}
-                  className="w-full text-left px-3 py-2 text-sm hover:bg-brand-50 flex items-center gap-2"
+                  className="w-full text-left px-3.5 py-2.5 text-sm hover:bg-brand-50 flex items-center gap-2 transition-colors"
                 >
-                  <span className="text-brand-600 font-medium">+ Créer</span>
+                  <Plus className="w-3.5 h-3.5 text-brand-600" />
+                  <span className="text-brand-600 font-semibold">Créer</span>
                   <span className="text-gray-700">&ldquo;{inputTrimmed}&rdquo;</span>
                 </button>
               </li>
@@ -101,7 +101,7 @@ export function TagInput({
                 <button
                   type="button"
                   onMouseDown={() => add(s)}
-                  className="w-full text-left px-3 py-2 text-sm hover:bg-brand-50 text-gray-700"
+                  className="w-full text-left px-3.5 py-2.5 text-sm hover:bg-brand-50 text-gray-700 transition-colors"
                 >
                   {s}
                 </button>

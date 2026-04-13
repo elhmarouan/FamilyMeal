@@ -11,6 +11,7 @@ import { generateShoppingList } from "@/app/shopping/actions";
 import type { Ingredient, IngredientCategory } from "@/types";
 import { INGREDIENT_CATEGORIES } from "@/types";
 import { useState, useTransition } from "react";
+import { ShoppingCart, Plus, Pencil, Trash2, Check } from "lucide-react";
 
 // ─── Category select ──────────────────────────────────────────────────────────
 
@@ -23,7 +24,7 @@ function CategorySelect({
 }) {
   return (
     <select
-      className="border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-brand-400 text-gray-600"
+      className="input !w-auto !py-2"
       value={value}
       onChange={(e) => onChange(e.target.value as IngredientCategory | "")}
     >
@@ -56,13 +57,13 @@ function FormRow({
   const [category, setCategory] = useState<IngredientCategory | "">(initial?.category ?? "");
 
   return (
-    <tr className="bg-brand-50">
+    <tr className="bg-brand-50/50">
       <td colSpan={3} className="px-4 py-3">
         <div className="flex flex-col gap-2">
           <div className="flex flex-col sm:flex-row gap-2">
             <input
               autoFocus
-              className="flex-1 border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand-400"
+              className="input flex-1"
               placeholder="ex : Tomates cerises"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -77,11 +78,11 @@ function FormRow({
             <button
               onClick={() => onSave(name.trim(), category)}
               disabled={disabled || !name.trim()}
-              className="text-sm font-medium text-brand-600 hover:text-brand-800 disabled:opacity-40"
+              className="text-sm font-semibold text-brand-600 hover:text-brand-800 disabled:opacity-40 transition-colors"
             >
               Enregistrer
             </button>
-            <button onClick={onCancel} className="text-sm text-gray-400 hover:text-gray-600">
+            <button onClick={onCancel} className="text-sm text-gray-400 hover:text-gray-600 transition-colors">
               Annuler
             </button>
           </div>
@@ -107,15 +108,15 @@ function IngredientRow({
   disabled: boolean;
 }) {
   return (
-    <tr className="border-t border-gray-100 hover:bg-gray-50">
-      <td className="px-4 py-3 text-sm text-gray-800">{ingredient.name}</td>
-      <td className="px-4 py-3">
+    <tr className="border-t border-gray-100/80 hover:bg-white/60 transition-colors">
+      <td className="px-4 py-3.5 text-sm font-medium text-gray-800">{ingredient.name}</td>
+      <td className="px-4 py-3.5">
         <button
           onClick={() => onToggle(!ingredient.in_stock)}
           disabled={disabled}
-          className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-full transition-colors disabled:opacity-40 ${
+          className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full transition-all duration-200 disabled:opacity-40 ${
             ingredient.in_stock
-              ? "bg-green-100 text-green-700 hover:bg-green-200"
+              ? "bg-green-50 text-green-700 hover:bg-green-100"
               : "bg-red-50 text-red-500 hover:bg-red-100"
           }`}
         >
@@ -123,28 +124,24 @@ function IngredientRow({
           {ingredient.in_stock ? "En stock" : "Épuisé"}
         </button>
       </td>
-      <td className="px-3 py-3 text-right">
-        <div className="flex items-center justify-end gap-1">
+      <td className="px-3 py-3.5 text-right">
+        <div className="flex items-center justify-end gap-0.5">
           <button
             onClick={onEdit}
             disabled={disabled}
             title="Modifier"
-            className="p-1.5 rounded text-gray-400 hover:text-brand-600 hover:bg-brand-50 disabled:opacity-40 transition-colors"
+            className="p-2 rounded-lg text-gray-400 hover:text-brand-600 hover:bg-brand-50/80 disabled:opacity-40 transition-all"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
-              <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
-            </svg>
+            <Pencil className="w-3.5 h-3.5" />
             <span className="sr-only">Modifier</span>
           </button>
           <button
             onClick={onDelete}
             disabled={disabled}
             title="Supprimer"
-            className="p-1.5 rounded text-gray-400 hover:text-red-500 hover:bg-red-50 disabled:opacity-40 transition-colors"
+            className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50/80 disabled:opacity-40 transition-all"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
-            </svg>
+            <Trash2 className="w-3.5 h-3.5" />
             <span className="sr-only">Supprimer</span>
           </button>
         </div>
@@ -241,15 +238,13 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
   function addButtonRow(key: AddingKey) {
     return (
       <tr key={`add-btn-${key}`}>
-        <td colSpan={3} className="px-4 py-2 border-t border-gray-50">
+        <td colSpan={3} className="px-4 py-2.5 border-t border-gray-50">
           <button
             onClick={() => startAdding(key)}
             disabled={isPending}
-            className="flex items-center gap-1 text-xs text-gray-400 hover:text-brand-600 disabled:opacity-40 transition-colors"
+            className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-brand-600 disabled:opacity-40 transition-colors"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clipRule="evenodd" />
-            </svg>
+            <Plus className="w-3.5 h-3.5" />
             Ajouter un ingrédient
           </button>
         </td>
@@ -274,25 +269,30 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-gray-500">
-          <span className="text-green-600 font-medium">{inStock} en stock</span>
-          <span className="text-gray-300 mx-2">·</span>
-          <span className={`font-medium ${outOfStock > 0 ? "text-red-500" : "text-gray-400"}`}>
-            {outOfStock} épuisé{outOfStock !== 1 ? "s" : ""}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <span className="flex items-center gap-1.5 text-sm font-medium">
+            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-50 text-green-700">
+              <Check className="w-3 h-3" />
+              {inStock} en stock
+            </span>
           </span>
-        </p>
+          {outOfStock > 0 && (
+            <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 text-red-500 text-sm font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
+              {outOfStock} épuisé{outOfStock !== 1 ? "s" : ""}
+            </span>
+          )}
+        </div>
         {outOfStock > 0 && (
           <button
             onClick={() => startTransition(generateShoppingList)}
             disabled={isPending}
-            className="flex items-center gap-1.5 text-sm font-medium text-brand-600 border border-brand-300 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-full transition-colors disabled:opacity-40"
+            className="btn-primary !py-1.5 !px-4 !text-sm"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
+            <ShoppingCart className="w-4 h-4" />
             Générer la liste de courses
           </button>
         )}
@@ -300,21 +300,21 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
 
       {/* Filter pills */}
       {ingredients.length > 0 && (
-        <div className="space-y-2">
+        <div className="space-y-3">
           {/* Stock filter */}
-          <div className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-2 overflow-x-auto pb-0.5 no-scrollbar">
             {(["tous", "en-stock", "epuise"] as StockFilter[]).map((val) => (
               <button
                 key={val}
                 onClick={() => setStockFilter(val)}
-                className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                className={`pill ${
                   stockFilter === val
                     ? val === "en-stock"
-                      ? "bg-green-600 text-white"
+                      ? "bg-green-600 text-white shadow-sm"
                       : val === "epuise"
-                      ? "bg-red-500 text-white"
-                      : "bg-gray-700 text-white"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                      ? "bg-red-500 text-white shadow-sm"
+                      : "bg-gray-800 text-white shadow-sm"
+                    : "pill-inactive"
                 }`}
               >
                 {val === "tous" ? "Tous" : val === "en-stock" ? "En stock" : "Épuisés"}
@@ -323,14 +323,10 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
           </div>
 
           {/* Category filter */}
-          <div className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-2 overflow-x-auto pb-0.5 no-scrollbar">
             <button
               onClick={() => setActiveFilter("tous")}
-              className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                activeFilter === "tous"
-                  ? "bg-brand-600 text-white"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-              }`}
+              className={`pill ${activeFilter === "tous" ? "pill-active" : "pill-inactive"}`}
             >
               Toutes catégories
             </button>
@@ -338,11 +334,7 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
               <button
                 key={cat}
                 onClick={() => setActiveFilter(cat)}
-                className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                  activeFilter === cat
-                    ? "bg-brand-600 text-white"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
+                className={`pill ${activeFilter === cat ? "pill-active" : "pill-inactive"}`}
               >
                 {INGREDIENT_CATEGORIES[cat]}
               </button>
@@ -350,7 +342,7 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
             {uncategorized.length > 0 && (
               <button
                 onClick={() => setActiveFilter("tous")}
-                className="shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-400 cursor-default"
+                className="pill pill-inactive !text-gray-400 cursor-default"
               >
                 {uncategorized.length} sans catégorie
               </button>
@@ -360,13 +352,13 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
       )}
 
       {/* Single table — columns always aligned */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="card overflow-hidden">
         <table className="w-full">
-          <thead className="hidden sm:table-header-group bg-gray-50">
+          <thead className="hidden sm:table-header-group bg-gray-50/60">
             <tr>
-              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">Ingrédient</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wide w-36">Disponibilité</th>
-              <th className="px-3 py-2 w-20" />
+              <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Ingrédient</th>
+              <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider w-36">Disponibilité</th>
+              <th className="px-3 py-2.5 w-20" />
             </tr>
           </thead>
           <tbody>
@@ -379,10 +371,10 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
                   if (rows.length === 0 && !isAddingHere) return null;
                   return (
                     <React.Fragment key={cat}>
-                      <tr className="border-t border-brand-100 bg-brand-50">
+                      <tr className="border-t border-brand-100/60 bg-gradient-to-r from-brand-50/60 to-transparent">
                         <td
                           colSpan={3}
-                          className="px-4 py-2 text-xs font-semibold text-brand-700 uppercase tracking-wide"
+                          className="px-4 py-2.5 text-xs font-bold text-brand-700 uppercase tracking-wider"
                         >
                           {INGREDIENT_CATEGORIES[cat]}
                         </td>
@@ -398,10 +390,10 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
                   if (rows.length === 0 && !isAddingHere) return null;
                   return (
                     <React.Fragment key="uncategorized">
-                      <tr className="border-t border-brand-100 bg-brand-50">
+                      <tr className="border-t border-gray-100/60 bg-gradient-to-r from-gray-50/60 to-transparent">
                         <td
                           colSpan={3}
-                          className="px-4 py-2 text-xs font-semibold text-brand-400 uppercase tracking-wide italic"
+                          className="px-4 py-2.5 text-xs font-bold text-gray-400 uppercase tracking-wider italic"
                         >
                           Sans catégorie
                         </td>
@@ -424,14 +416,14 @@ export default function IngredientList({ ingredients }: { ingredients: Ingredien
 
             {ingredients.length === 0 && addingKey === null && (
               <tr>
-                <td colSpan={3} className="px-4 py-8 text-center text-sm text-gray-400">
+                <td colSpan={3} className="px-4 py-12 text-center text-sm text-gray-400">
                   Aucun ingrédient pour l&apos;instant.{" "}
                   <button
                     onClick={() => startAdding("uncategorized")}
                     disabled={isPending}
-                    className="text-brand-600 hover:text-brand-800 font-medium disabled:opacity-40"
+                    className="text-brand-600 hover:text-brand-800 font-semibold disabled:opacity-40 transition-colors"
                   >
-                    Ajouter le premier →
+                    Ajouter le premier
                   </button>
                 </td>
               </tr>
