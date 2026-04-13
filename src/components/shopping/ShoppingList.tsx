@@ -9,7 +9,7 @@ import {
   syncCheckedToStock,
   toggleShoppingItem,
 } from "@/app/shopping/actions";
-import type { IngredientCategory, ShoppingItem } from "@/types";
+import type { Ingredient, IngredientCategory, ShoppingItem } from "@/types";
 import { INGREDIENT_CATEGORIES } from "@/types";
 import { useRouter } from "next/navigation";
 
@@ -79,11 +79,20 @@ function ShoppingRow({
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-export default function ShoppingList({ items }: { items: ShoppingItem[] }) {
+export default function ShoppingList({
+  items,
+  ingredients,
+}: {
+  items: ShoppingItem[];
+  ingredients: Ingredient[];
+}) {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("tous");
   const [isPending, startTransition] = useTransition();
   const [newName, setNewName] = useState("");
   const [newCategory, setNewCategory] = useState<IngredientCategory | "">("");
+  const [suggestions, setSuggestions] = useState<Ingredient[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const router = useRouter();
 
   const usedCategories = (Object.keys(INGREDIENT_CATEGORIES) as IngredientCategory[]).filter(
@@ -104,6 +113,55 @@ export default function ShoppingList({ items }: { items: ShoppingItem[] }) {
   const toBuy = items.filter((i) => !i.checked).length;
   const bought = items.filter((i) => i.checked).length;
 
+  function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const val = e.target.value;
+    setNewName(val);
+    setHighlightedIndex(-1);
+    if (val.trim().length > 0) {
+      const filtered = ingredients
+        .filter((ing) => ing.name.toLowerCase().includes(val.toLowerCase()))
+        .slice(0, 6);
+      setSuggestions(filtered);
+      setShowSuggestions(filtered.length > 0);
+    } else {
+      setSuggestions([]);
+      setShowSuggestions(false);
+    }
+  }
+
+  function selectSuggestion(ingredient: Ingredient) {
+    setNewName(ingredient.name);
+    setNewCategory(ingredient.category ?? "");
+    setSuggestions([]);
+    setShowSuggestions(false);
+    setHighlightedIndex(-1);
+  }
+
+  function handleInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (!showSuggestions) {
+      if (e.key === "Enter") handleAddItem();
+      return;
+    }
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setHighlightedIndex((i) => Math.min(i + 1, suggestions.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setHighlightedIndex((i) => Math.max(i - 1, -1));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (highlightedIndex >= 0) {
+        selectSuggestion(suggestions[highlightedIndex]);
+      } else {
+        setShowSuggestions(false);
+        handleAddItem();
+      }
+    } else if (e.key === "Escape") {
+      setShowSuggestions(false);
+      setHighlightedIndex(-1);
+    }
+  }
+
   function handleAddItem() {
     if (!newName.trim()) return;
     startTransition(async () => {
@@ -113,6 +171,8 @@ export default function ShoppingList({ items }: { items: ShoppingItem[] }) {
       });
       setNewName("");
       setNewCategory("");
+      setSuggestions([]);
+      setShowSuggestions(false);
     });
   }
 
@@ -211,38 +271,74 @@ export default function ShoppingList({ items }: { items: ShoppingItem[] }) {
       )}
 
       {/* Add item */}
-      <div className="flex gap-2 items-center bg-white border border-gray-200 rounded-xl px-4 py-3">
-        <input
-          type="text"
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleAddItem()}
-          placeholder="Ajouter un article…"
-          disabled={isPending}
-          className="flex-1 text-sm focus:outline-none placeholder:text-gray-400 disabled:opacity-40"
-        />
-        <select
-          value={newCategory}
-          onChange={(e) => setNewCategory(e.target.value as IngredientCategory | "")}
-          disabled={isPending}
-          className="text-xs text-gray-500 border border-gray-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-1 focus:ring-brand-400 disabled:opacity-40 max-w-[140px] sm:max-w-none"
-        >
-          <option value="">Autres</option>
-          {(Object.keys(INGREDIENT_CATEGORIES) as IngredientCategory[]).map((cat) => (
-            <option key={cat} value={cat}>
-              {INGREDIENT_CATEGORIES[cat]}
-            </option>
-          ))}
-        </select>
-        <button
-          onClick={handleAddItem}
-          disabled={isPending || !newName.trim()}
-          className="flex-shrink-0 p-2 bg-brand-500 text-white rounded-lg hover:bg-brand-600 disabled:opacity-40 transition-colors"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-        </button>
+      <div className="bg-white border border-gray-200 rounded-xl px-4 py-3">
+        <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+          <div className="flex-1 min-w-0 relative">
+            <input
+              type="text"
+              value={newName}
+              onChange={handleInputChange}
+              onKeyDown={handleInputKeyDown}
+              onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+              onFocus={() => {
+                if (newName.trim() && suggestions.length > 0) setShowSuggestions(true);
+              }}
+              placeholder="Ajouter un article…"
+              disabled={isPending}
+              className="w-full text-sm focus:outline-none placeholder:text-gray-400 disabled:opacity-40"
+              autoComplete="off"
+            />
+            {showSuggestions && (
+              <ul className="absolute z-20 top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
+                {suggestions.map((ing, idx) => (
+                  <li key={ing.id}>
+                    <button
+                      type="button"
+                      onMouseDown={() => selectSuggestion(ing)}
+                      className={`w-full text-left px-4 py-2.5 text-sm flex items-center justify-between gap-3 transition-colors ${
+                        idx === highlightedIndex
+                          ? "bg-brand-50 text-brand-700"
+                          : "hover:bg-gray-50 text-gray-800"
+                      }`}
+                    >
+                      <span className="font-medium">{ing.name}</span>
+                      {ing.category && (
+                        <span className="text-xs text-gray-400 shrink-0">
+                          {INGREDIENT_CATEGORIES[ing.category]}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          {/* On mobile: select + button on same row below input. On desktop: inline via display:contents */}
+          <div className="flex gap-2 items-center sm:contents">
+            <select
+              value={newCategory}
+              onChange={(e) => setNewCategory(e.target.value as IngredientCategory | "")}
+              disabled={isPending}
+              className="flex-1 sm:flex-none text-xs text-gray-500 border border-gray-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-1 focus:ring-brand-400 disabled:opacity-40 sm:max-w-[160px]"
+            >
+              <option value="">Autres</option>
+              {(Object.keys(INGREDIENT_CATEGORIES) as IngredientCategory[]).map((cat) => (
+                <option key={cat} value={cat}>
+                  {INGREDIENT_CATEGORIES[cat]}
+                </option>
+              ))}
+            </select>
+            <button
+              onClick={handleAddItem}
+              disabled={isPending || !newName.trim()}
+              className="flex-shrink-0 p-2 bg-brand-500 text-white rounded-lg hover:bg-brand-600 disabled:opacity-40 transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Table */}
