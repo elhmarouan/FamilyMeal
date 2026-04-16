@@ -31,25 +31,37 @@ src/
 ├── app/                          # Next.js App Router
 │   ├── layout.tsx                # root layout — wraps all pages with <Navigation>
 │   ├── page.tsx                  # home — 4 section cards with live stock counts
+│   ├── login/
+│   │   ├── page.tsx              # login page — renders <LoginForm>
+│   │   └── LoginForm.tsx         # password form with error state, "use client"
 │   ├── ingredients/
 │   │   ├── page.tsx              # pantry CRUD — renders <IngredientList>
 │   │   └── actions.ts            # createIngredient, updateIngredient, deleteIngredient, toggleIngredient
 │   ├── recipes/
 │   │   ├── page.tsx              # recipe list — renders <RecipeList>
-│   │   └── actions.ts            # createRecipe, deleteRecipe
-│   ├── meal-plan/page.tsx        # stub — "bientôt disponible"
+│   │   ├── [id]/page.tsx         # recipe detail — renders <RecipeDetail>
+│   │   └── actions.ts            # createRecipe, updateRecipe, deleteRecipe
+│   ├── meal-plan/
+│   │   ├── page.tsx              # weekly planner — renders <WeeklyPlanner>
+│   │   └── actions.ts            # getMealPlansForWeek, addMealPlan, removeMealPlan
 │   ├── shopping/
 │   │   ├── page.tsx              # shopping list — renders <ShoppingList>
-│   │   └── actions.ts            # generateShoppingList, toggleShoppingItem, deleteShoppingItem, syncCheckedToStock
+│   │   └── actions.ts            # generateShoppingList, addShoppingItem, toggleShoppingItem, deleteShoppingItem, clearShoppingList, syncCheckedToStock
 │   └── api/
+│       ├── login/route.ts        # POST → validates FAMILY_PASSWORD → sets httpOnly cookie
+│       ├── logout/route.ts       # POST → clears auth cookie
 │       └── suggestions/route.ts  # POST → db.ingredients.list() → getSuggestions() → JSON
 ├── components/
 │   ├── layout/
-│   │   └── Navigation.tsx        # top nav (desktop) + bottom tab bar (mobile), "use client"
+│   │   └── Navigation.tsx        # top nav (desktop) + bottom tab bar (mobile) + logout, "use client"
 │   ├── ingredients/
 │   │   └── IngredientList.tsx    # full CRUD table with filters, inline forms, stock toggle, "use client"
 │   ├── recipes/
-│   │   └── RecipeList.tsx        # card grid + per-category filters + add form, "use client"
+│   │   ├── RecipeList.tsx        # card grid + multi-filter + add form, "use client"
+│   │   ├── RecipeDetail.tsx      # recipe detail view + inline edit form, "use client"
+│   │   └── TagInput.tsx          # tag editor with autocomplete suggestions, "use client"
+│   ├── meal-plan/
+│   │   └── WeeklyPlanner.tsx     # weekly calendar grid + recipe picker modal, "use client"
 │   └── shopping/
 │       └── ShoppingList.tsx      # shopping list with category grouping + sync-to-stock, "use client"
 ├── lib/
@@ -62,7 +74,7 @@ src/
 │   ├── anthropic.ts              # raw Anthropic client (used only by ai.ts)
 │   └── database.types.ts         # Row/Insert/Update/Relationships types for Supabase client
 └── types/
-    └── index.ts                  # domain types + INGREDIENT_CATEGORIES + MEAL_TYPE_LABELS constants
+    └── index.ts                  # domain types + INGREDIENT_CATEGORIES + MEAL_TYPE_LABELS + CUISINE_LABELS constants
 ```
 
 **Data flow — any feature:**
@@ -75,39 +87,70 @@ page/component → `db.<entity>.<method>()` from `src/lib/repository.ts` → moc
 
 ## Features built
 
-### Ingredients (`/ingredients`)
-- Full CRUD: inline add form, inline edit, delete, stock toggle
-- Category assignment on create/edit (9 categories, see below)
-- Grouped view when "Toutes catégories" filter is active: ingredients grouped by category
-- Stock filter pills: Tous / En stock / Épuisés
-- Category filter pills: one per category actually used in the list
-- "Générer la liste de courses" button (visible when out-of-stock items exist) — redirects to `/shopping` after creation
-- Mobile-first: icon-only edit/delete buttons, collapsible form row (colSpan=3), horizontally scrollable filter pills
-
-### Shopping list (`/shopping`)
-- Generated from out-of-stock ingredients (deduplication: skips items already in list)
-- Category grouping, same 9 categories
-- Check/uncheck items
-- Delete individual items
-- "Valider les achats" button: marks checked items as `in_stock=true` on the ingredient, removes them from the shopping list
-
-### Recipes (`/recipes`)
-- Recipe card grid: image (or colored gradient placeholder), title, meal type badges, prep time, kcal, ingredient count
-- Filter pills: Toutes / ☀️ Petit-déj / 🍽️ Déjeuner / 🌙 Dîner / 🍎 Snack
-- "Nouvelle recette" button opens an inline creation form
-- Form fields: title (required), meal types (multi-select toggles, required), image URL, prep time (min), kcal/portion, ingredients (dynamic rows: name + qty + unit), steps (dynamic ordered list)
-- A recipe can belong to multiple meal types (e.g., lunch AND dinner)
-- Delete button visible on card hover
-- Optimistic delete + `router.refresh()` after create to re-fetch server data
+### Authentication (`/login`)
+- Cookie-based password protection — all pages are gated behind a single family password
+- `/api/login` validates the password against `FAMILY_PASSWORD` env var and sets an httpOnly cookie (`family_auth`) valid for 30 days
+- `/api/logout` clears the cookie; logout button is visible in the navigation
+- Middleware (or layout check) redirects unauthenticated users to `/login`
 
 ### Home (`/`)
 - 4 section cards (Ingrédients, Recettes, Planning, Courses)
-- Live stock badge on the Ingrédients card: shows in_stock / out-of-stock counts
+- Live stock badges on the Ingrédients card: shows in_stock / out-of-stock counts
+- Live badges on the Courses card: items to buy / items already bought
+
+### Ingredients (`/ingredients`)
+- Header stats: count of in-stock vs. out-of-stock ingredients
+- Full CRUD: inline add form, inline edit, delete, stock toggle
+- Category assignment on create/edit (10 categories, see below)
+- Grouped view when "Toutes catégories" filter is active: ingredients grouped by category with section headers
+- Stock filter pills: Tous / En stock / Épuisés
+- Category filter pills: one per category actually used in the list + "X sans catégorie" indicator
+- "Générer la liste de courses" button (visible when out-of-stock items exist) — redirects to `/shopping` after creation
+- Mobile-first: icon-only edit/delete buttons, collapsible form row, horizontally scrollable filter pills
+
+### Recipes (`/recipes`)
+- Card grid: image (or colored gradient placeholder), title, meal type + cuisine badges, tags, prep time, kcal, ingredient count, stock status badge ("X manquant(s)" in red or "Prêt ✓" in green)
+- Filter pills row 1 — meal type: Toutes / ☀️ Petit-déj / 🍽️ Déjeuner / 🌙 Dîner / 🍎 Snack / 🍰 Dessert
+- Filter pills row 2 — cuisine: Toutes spécialités + individual cuisine types (13 cuisines)
+- Filter pills row 3 — tags: multi-select pills from existing tags + "Effacer" to reset
+- "Réalisable maintenant" filter pill: shows only recipes where all ingredients are in stock
+- Search bar: full-text filter on recipe titles
+- "Nouvelle recette" button opens an inline creation form with all fields
+- Form fields: title (required), meal types (multi-select, required), cuisine, image URL, prep time, kcal, ingredients (dynamic rows: name + qty + unit, with pantry autocomplete), steps (dynamic ordered list), tags (`<TagInput>`), notes
+- Delete button visible on card hover
+- Click on a card navigates to the recipe detail page
+
+### Recipe detail (`/recipes/[id]`)
+- Full recipe view: image/gradient, title, badges (meal types, cuisine, tags), prep time, kcal
+- Notes section with auto-linked URLs
+- Ingredients list with per-ingredient stock badge (En stock / Épuisé) based on current pantry
+- Numbered preparation steps with gradient circle badges
+- "Éditer" button toggles an inline edit form with all fields (mirrors the creation form)
+
+### Meal plan (`/meal-plan`)
+- Weekly calendar grid: 7 days × 5 meal types (☀️ Petit-déj / 🍽️ Déjeuner / 🌙 Dîner / 🍎 Snack / 🍰 Dessert)
+- Week navigation: Previous / Next week buttons + "Semaine actuelle" indicator
+- Slots: empty cells are dashed-border and clickable; filled cells show recipe image + title overlay + remove button on hover
+- Past date slots are read-only (grayed out)
+- Recipe picker modal (bottom sheet on mobile, centered on desktop): search filtered by meal type, recipe list with thumbnail + meta, click to assign
+- Horizontal scroll on mobile for the calendar grid
+- Dates formatted in French
+
+### Shopping list (`/shopping`)
+- Header stats: items to buy / items already bought
+- "Rafraîchir" button: regenerate list from out-of-stock ingredients (deduplication: skips items already in list)
+- "Vider la liste" button: clears all items
+- "Mettre en stock (X)" button: marks checked items as `in_stock=true` on the ingredient and removes them from the list
+- Manual add: text input with pantry autocomplete (keyboard navigation: ↑↓ to highlight, Enter to select) + category dropdown + plus button
+- Status filter pills: Tous / À acheter / Achetés
+- Category grouping when viewing all items
+- Shopping rows: large tap-friendly checkbox, item name (strikethrough when checked), delete button
+- Empty state links back to `/ingredients` to generate the list
 
 ### Navigation
-- Desktop: horizontal top nav with active pill
-- Mobile: fixed bottom tab bar with 5 emoji-labeled tabs
-- Root layout adds `pb-24 md:pb-8` to reserve space for the mobile bottom bar
+- Desktop: sticky top bar with logo, nav links (active pill), logout button
+- Mobile: top bar with logo + logout, fixed bottom tab bar with 5 icon-labeled tabs
+- Root layout adds bottom padding to reserve space for the mobile bottom bar
 
 ### AI suggestions (`POST /api/suggestions`)
 - Uses all `in_stock` ingredients from the pantry
@@ -132,12 +175,15 @@ page/component → `db.<entity>.<method>()` from `src/lib/repository.ts` → moc
 |---|---|---|
 | id | uuid PK | |
 | title | text | |
-| meal_types | text[] | CHECK: subset of breakfast/lunch/dinner/snack; default `{}` |
+| meal_types | text[] | CHECK: subset of breakfast/lunch/dinner/snack/dessert; default `{}` |
+| cuisine | text nullable | CHECK: see 13 cuisine types below |
 | image_url | text nullable | external URL; app uses `<Image unoptimized>` for POC |
 | prep_time | integer nullable | minutes |
 | kcal_per_serving | integer nullable | |
 | ingredients | jsonb | array of `{ name, quantity, unit }` |
 | steps | jsonb | array of strings |
+| tags | text[] | free-form labels; default `{}` |
+| notes | text nullable | free-form text with auto-linked URLs |
 | source | text nullable | "manual", "AI", etc. |
 | created_at | timestamptz | |
 
@@ -167,22 +213,40 @@ Note: `quantity` and `unit` columns were removed in migration `002_fix_shopping_
 
 | Key | Label |
 |---|---|
-| `fruits` | Fruits |
-| `legumes` | Légumes |
-| `viandes-poissons` | Viandes & poissons |
-| `produits-laitiers` | Produits laitiers & œufs |
-| `epicerie-seche` | Épicerie sèche (inclut conserves, légumineuses, pâtes…) |
-| `condiments-sauces` | Condiments & sauces (inclut sauces cuisinées, ketchup, moutarde…) |
-| `epices-herbes` | Épices & herbes |
-| `boulangerie` | Boulangerie |
-| `boissons` | Boissons |
-| `surgeles` | Surgelés |
+| `fruits` | 🍎 Fruits |
+| `legumes` | 🥦 Légumes |
+| `viandes-poissons` | 🥩 Viandes & poissons |
+| `produits-laitiers` | 🥛 Produits laitiers & œufs |
+| `epicerie-seche` | 🌾 Épicerie sèche (conserves, légumineuses, pâtes…) |
+| `condiments-sauces` | 🫙 Condiments & sauces (ketchup, moutarde, sauces cuisinées…) |
+| `epices-herbes` | 🌿 Épices & herbes |
+| `boulangerie` | 🍞 Boulangerie |
+| `boissons` | 🥤 Boissons |
+| `surgeles` | ❄️ Surgelés |
+
+### Cuisine types
+
+| Key | Label |
+|---|---|
+| `marocaine` | 🇲🇦 Marocaine |
+| `francaise` | 🇫🇷 Française |
+| `italienne` | 🇮🇹 Italienne |
+| `libanaise` | 🇱🇧 Libanaise |
+| `asiatique` | 🥢 Asiatique |
+| `japonaise` | 🍱 Japonaise |
+| `indienne` | 🇮🇳 Indienne |
+| `mexicaine` | 🌮 Mexicaine |
+| `espagnole` | 🇪🇸 Espagnole |
+| `grecque` | 🇬🇷 Grecque |
+| `americaine` | 🍔 Américaine |
+| `turque` | 🇹🇷 Turque |
+| `antillaise` | 🌴 Antillaise |
 
 ---
 
 ## Key files
 
-- `src/types/index.ts` — domain types + `INGREDIENT_CATEGORIES` + `MEAL_TYPE_LABELS` constants
+- `src/types/index.ts` — domain types + `INGREDIENT_CATEGORIES` + `MEAL_TYPE_LABELS` + `CUISINE_LABELS` constants
 - `src/lib/repository.ts` — `Repository` interface + `db` export (entry point for all data access)
 - `src/lib/repository/mock.ts` — in-memory store with seed data (6 ingredients, 3 recipes, 2 meal plans, 2 shopping items)
 - `src/lib/repository/supabase.ts` — Supabase implementation
@@ -190,15 +254,26 @@ Note: `quantity` and `unit` columns were removed in migration `002_fix_shopping_
 - `src/lib/database.types.ts` — Supabase Row/Insert/Update types (keep in sync with migrations)
 - `src/lib/supabase.ts` — raw Supabase client, lazy singleton via `getSupabaseClient()`
 - `src/lib/anthropic.ts` — raw Anthropic client (internal)
+- `src/app/api/login/route.ts` — password auth: validates `FAMILY_PASSWORD`, sets httpOnly cookie
+- `src/app/api/logout/route.ts` — clears auth cookie
 - `src/app/api/suggestions/route.ts` — AI suggestions API route
 - `src/app/ingredients/actions.ts` — ingredient server actions
-- `src/app/recipes/actions.ts` — recipe server actions (createRecipe, deleteRecipe)
+- `src/app/recipes/actions.ts` — recipe server actions (createRecipe, updateRecipe, deleteRecipe)
+- `src/app/meal-plan/actions.ts` — meal plan server actions (getMealPlansForWeek, addMealPlan, removeMealPlan)
 - `src/app/shopping/actions.ts` — shopping list server actions
-- `src/components/recipes/RecipeList.tsx` — recipe card grid with filters and inline add form
+- `src/components/recipes/RecipeList.tsx` — recipe card grid with multi-filter and inline add form
+- `src/components/recipes/RecipeDetail.tsx` — recipe detail view + inline edit form
+- `src/components/recipes/TagInput.tsx` — tag editor with autocomplete
+- `src/components/meal-plan/WeeklyPlanner.tsx` — weekly calendar grid with recipe picker modal
 - `supabase/migrations/001_initial_schema.sql` — initial schema
 - `supabase/migrations/002_fix_shopping_items.sql` — drops quantity/unit, adds ingredient_id + category
 - `supabase/migrations/003_split_fruits_legumes.sql` — splits `fruits-legumes` into `fruits` + `legumes`
 - `supabase/migrations/004_recipes_new_schema.sql` — drops `type`, adds meal_types/image_url/prep_time/kcal_per_serving
+- `supabase/migrations/005_add_dessert_meal_type.sql` — adds `dessert` to meal_types CHECK constraint
+- `supabase/migrations/006_add_cuisine_to_recipes.sql` — adds `cuisine` column with 13-value CHECK
+- `supabase/migrations/007_remove_autres_cuisine.sql` — removes deprecated `autres` cuisine value
+- `supabase/migrations/008_add_notes_to_recipes.sql` — adds `notes` text nullable column
+- `supabase/migrations/009_add_tags_to_recipes.sql` — adds `tags` text[] column with default `{}`
 - `.env.local.example` — template for environment variables
 - `.env.mock` — one-liner to enable mock mode (`cp .env.mock .env.local`)
 
@@ -243,6 +318,7 @@ To switch to real services, set all three vars in `.env.local` and remove `NEXT_
 ## Workflow
 
 - **Never commit** unless the user explicitly asks for it.
+- **Always update this file** after any change to the project: new feature, new page, new component, new migration, new API route, schema change, or convention change. The goal is that CLAUDE.md always reflects the current state of the codebase.
 
 ---
 
@@ -253,6 +329,7 @@ To switch to real services, set all three vars in `.env.local` and remove `NEXT_
 - `"use client"` only where needed (interactivity / hooks); prefer Server Components
 - AI calls are always server-side (API routes), never in Client Components
 - Always update `src/lib/database.types.ts` when the SQL schema changes
-- `source` on `Recipe` is `string | null` (not `undefined`) to match the DB nullable column
+- `source`, `cuisine`, `notes` on `Recipe` are `string | null` (not `undefined`) to match the DB nullable columns
+- `tags` on `Recipe` is `string[]` (never null — default `{}` in DB)
 - Server actions that navigate after writes use `redirect()` from `next/navigation` (not `router.push` from the client) to guarantee navigation only happens after all DB writes complete
 - Navigation between pages from server actions: use `redirect()` — never `router.push()` from a client callback wrapping a server action

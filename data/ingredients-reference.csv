@@ -1,0 +1,98 @@
+name,category,in_stock
+☕ Café,boissons,true
+Sirop Sodastream,boissons,true
+🌮 Tortillas,boulangerie,true
+🌾 Farine,boulangerie,true
+🍔Pain burger,boulangerie,true
+🍚 Sucre,boulangerie,true
+🍞 Pain de mie,boulangerie,true
+🧁 Levure chimique,boulangerie,true
+Avoine,boulangerie,true
+Farine semi complète,boulangerie,true
+Semoule fine,boulangerie,true
+Semoule moyenne,boulangerie,true
+🥫 Sauce tomate cuisinée,condiments-sauces,true
+🥫Concentré de tomates,condiments-sauces,true
+🧂Poivre,condiments-sauces,true
+🧂Sel,condiments-sauces,true
+🧄 Ail,condiments-sauces,true
+Pesto vert,condiments-sauces,true
+Soja Salé,condiments-sauces,true
+Soja sucré,condiments-sauces,true
+Vinaigre balsamique,condiments-sauces,true
+🌽Maïs,epicerie-seche,true
+🌾 Quinoa,epicerie-seche,true
+🍚 Riz,epicerie-seche,true
+🍜 Nouilles,epicerie-seche,true
+🍝 Spaghettis,epicerie-seche,true
+🍝Pâtes,epicerie-seche,true
+🍫 Cacao,epicerie-seche,true
+🍫 Chocolat noir,epicerie-seche,true
+🍯 Miel,epicerie-seche,true
+🥫Tomates séchées,epicerie-seche,true
+🫒Olives,epicerie-seche,true
+Couscous,epicerie-seche,true
+Haricots blancs,epicerie-seche,false
+Lentilles,epicerie-seche,true
+Muesli,epicerie-seche,true
+Pois chiches,epicerie-seche,true
+Sirop d'érable,epicerie-seche,true
+🌱Menthe,epices-herbes,false
+🌿 Coriandre,epices-herbes,true
+🌿 Persil,epices-herbes,true
+🥗 Salade,epices-herbes,true
+🫚Gingembre,epices-herbes,true
+Paprika,epices-herbes,true
+🍊Orange,fruits,true
+🍋Citron,fruits,true
+🍌Bananes,fruits,true
+🍎Pommes,fruits,true
+🍐Poires,fruits,true
+🍓 Fraise,fruits,true
+🥑 Avocat,fruits,true
+🥝Kiwi,fruits,false
+🫐Myrtilles,fruits,true
+🍄 Champignons,legumes,true
+🍅 Tomates,legumes,false
+🍅Tomates cerises,legumes,false
+🍆 Aubergines,legumes,true
+🍠 Patate douce,legumes,true
+🥒 Concombre,legumes,false
+🥒 Courgettes,legumes,true
+🥔 Pommes de terre,legumes,true
+🥕 Carottes,legumes,false
+🥦 Brocoli,legumes,false
+🧅Oignons,legumes,true
+🫑 Poivrons,legumes,false
+‏Poireaux,legumes,true
+🍳Oeufs,produits-laitiers,true
+🥛 Crème fraîche,produits-laitiers,true
+🥛 Yaourt nature,produits-laitiers,true
+🥛Lait,produits-laitiers,true
+🥣 Perly vanille,produits-laitiers,true
+🥣 Petits suisses,produits-laitiers,true
+🧀 Feta,produits-laitiers,true
+🧀 Fromage à tartiner,produits-laitiers,true
+🧀 Fromage morceau,produits-laitiers,true
+🧀 Mascarpone,produits-laitiers,true
+🧀 Mozarella,produits-laitiers,true
+🧀 Mozzarella râpée,produits-laitiers,true
+🧀 Parmesan,produits-laitiers,true
+🧈Beurre,produits-laitiers,true
+🫑 Poivrons,surgeles,true
+🫛Petits pois,surgeles,true
+Artichauts,surgeles,true
+Épinards,surgeles,true
+Fruits rouges,surgeles,true
+🍗 Pilons de poulet,viandes-poissons,true
+🍤 Crevettes,viandes-poissons,false
+🐓 Tranche de poulet fumée,viandes-poissons,true
+🐔 Blanc de poulet,viandes-poissons,true
+🐔 Poulet Entier,viandes-poissons,false
+🐟 Colin d'Alaska,viandes-poissons,true
+🐟 Dorade,viandes-poissons,true
+🐠 Saumon fumé,viandes-poissons,true
+🐠Saumon,viandes-poissons,false
+🥩 Boeuf,viandes-poissons,true
+🥩Jarret de boeuf,viandes-poissons,false
+🥩Viande hachée,viandes-poissons,false
