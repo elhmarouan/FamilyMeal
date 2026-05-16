@@ -16,6 +16,7 @@ import {
   Clock,
   Flame,
   Check,
+  Sparkles,
 } from "lucide-react";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -470,17 +471,27 @@ export default function RecipeList({
             </div>
           )}
         </div>
-        <button
-          onClick={() => {
-            setAdding(true);
-            setForm(EMPTY_FORM);
-          }}
-          disabled={isPending}
-          className="btn-primary flex-shrink-0 !py-2"
-        >
-          <Plus className="w-4 h-4" />
-          <span className="hidden sm:inline">Nouvelle recette</span>
-        </button>
+        <div className="flex flex-shrink-0 items-start gap-2">
+          <Link
+            href="/recipes/generate"
+            className="btn-ghost !py-2 border border-brand-200/80 text-brand-700 hover:bg-brand-50/80"
+            title="Générer une recette avec l'IA"
+          >
+            <Sparkles className="w-4 h-4" />
+            <span className="hidden sm:inline">Générer avec IA</span>
+          </Link>
+          <button
+            onClick={() => {
+              setAdding(true);
+              setForm(EMPTY_FORM);
+            }}
+            disabled={isPending}
+            className="btn-primary !py-2"
+          >
+            <Plus className="w-4 h-4" />
+            <span className="hidden sm:inline">Nouvelle recette</span>
+          </button>
+        </div>
       </div>
 
       {/* Add form */}

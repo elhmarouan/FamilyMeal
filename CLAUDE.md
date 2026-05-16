@@ -40,7 +40,8 @@ src/
 │   ├── recipes/
 │   │   ├── page.tsx              # recipe list — renders <RecipeList>
 │   │   ├── [id]/page.tsx         # recipe detail — renders <RecipeDetail>
-│   │   └── actions.ts            # createRecipe, updateRecipe, deleteRecipe
+│   │   ├── generate/page.tsx     # AI recipe generator — renders <RecipeGenerator>
+│   │   └── actions.ts            # createRecipe (returns Recipe), updateRecipe, deleteRecipe
 │   ├── meal-plan/
 │   │   ├── page.tsx              # weekly planner — renders <WeeklyPlanner>
 │   │   └── actions.ts            # getMealPlansForWeek, addMealPlan, removeMealPlan
@@ -48,17 +49,19 @@ src/
 │   │   ├── page.tsx              # shopping list — renders <ShoppingList>
 │   │   └── actions.ts            # generateShoppingList, addShoppingItem, toggleShoppingItem, deleteShoppingItem, clearShoppingList, syncCheckedToStock
 │   └── api/
-│       ├── login/route.ts        # POST → validates FAMILY_PASSWORD → sets httpOnly cookie
-│       ├── logout/route.ts       # POST → clears auth cookie
-│       └── suggestions/route.ts  # POST → db.ingredients.list() → getSuggestions() → JSON
+│       ├── login/route.ts            # POST → validates FAMILY_PASSWORD → sets httpOnly cookie
+│       ├── logout/route.ts           # POST → clears auth cookie
+│       ├── suggestions/route.ts      # POST → db.ingredients.list() → getSuggestions() → JSON
+│       └── generate-recipe/route.ts  # POST → generateRecipe(criteria + stock) → JSON
 ├── components/
 │   ├── layout/
 │   │   └── Navigation.tsx        # top nav (desktop) + bottom tab bar (mobile) + logout, "use client"
 │   ├── ingredients/
 │   │   └── IngredientList.tsx    # full CRUD table with filters, inline forms, stock toggle, "use client"
 │   ├── recipes/
-│   │   ├── RecipeList.tsx        # card grid + multi-filter + add form, "use client"
+│   │   ├── RecipeList.tsx        # card grid + multi-filter + add form + "Générer avec IA" button, "use client"
 │   │   ├── RecipeDetail.tsx      # recipe detail view + inline edit form, "use client"
+│   │   ├── RecipeGenerator.tsx   # AI recipe generator: criteria form + preview + save, "use client"
 │   │   └── TagInput.tsx          # tag editor with autocomplete suggestions, "use client"
 │   ├── meal-plan/
 │   │   └── WeeklyPlanner.tsx     # weekly calendar grid + recipe picker modal, "use client"
@@ -69,7 +72,7 @@ src/
 │   ├── repository/
 │   │   ├── mock.ts               # in-memory implementation, seed data, globalThis singleton
 │   │   └── supabase.ts           # Supabase implementation
-│   ├── ai.ts                     # getSuggestions() — mock hardcoded or real Anthropic call
+│   ├── ai.ts                     # getSuggestions() + generateRecipe(criteria) — mock or real Anthropic call
 │   ├── supabase.ts               # raw Supabase client — lazy singleton via getSupabaseClient()
 │   ├── anthropic.ts              # raw Anthropic client (used only by ai.ts)
 │   └── database.types.ts         # Row/Insert/Update/Relationships types for Supabase client
@@ -82,6 +85,9 @@ page/component → `db.<entity>.<method>()` from `src/lib/repository.ts` → moc
 
 **Data flow — AI suggestions:**
 `POST /api/suggestions` → `db.ingredients.list()` → `getSuggestions(ingredients)` → mock array or `claude-opus-4-6` JSON.
+
+**Data flow — AI recipe generation:**
+`POST /api/generate-recipe` (criteria from client) → `db.ingredients.list()` (in-stock names injected) → `generateRecipe(criteria)` → sanitized recipe JSON → client previews → `createRecipe()` server action → redirect to `/recipes/[newId]`.
 
 ---
 
@@ -119,6 +125,15 @@ page/component → `db.<entity>.<method>()` from `src/lib/repository.ts` → moc
 - Form fields: title (required), meal types (multi-select, required), cuisine, image URL, prep time, kcal, ingredients (dynamic rows: name + qty + unit, with pantry autocomplete), steps (dynamic ordered list), tags (`<TagInput>`), notes
 - Delete button visible on card hover
 - Click on a card navigates to the recipe detail page
+
+### Recipe generation with AI (`/recipes/generate`)
+- Dedicated page accessed via the "Générer avec IA" button on `/recipes` (next to "Nouvelle recette")
+- Criteria form: meal types (multi-select pills), cuisine (select), tags (`<TagInput>` with autocomplete from existing tags), free-form prompt, max prep time, max kcal/portion, checkbox "Utiliser uniquement les ingrédients en stock"
+- In-stock ingredient names are automatically injected server-side (always sent to the model as either a hard constraint when `useStockOnly` is checked, or a preference otherwise)
+- The model is asked to return strict JSON; the API route sanitizes the response (validates `meal_types`, `cuisine`, `unit` against allowed enums, coerces invalid values to safe defaults, merges user-supplied tags with model tags)
+- After generation: preview card shows the full recipe (badges, prep time/kcal, ingredient list with stock indicators, numbered steps, notes)
+- Actions on preview: "Sauvegarder cette recette" (creates the recipe with `source: "AI"` then redirects to `/recipes/[newId]`), "Régénérer" (relaunches with same criteria), "Modifier les critères" (back to form)
+- Mock mode returns a hardcoded Moroccan chicken tajine with 800 ms latency
 
 ### Recipe detail (`/recipes/[id]`)
 - Full recipe view: image/gradient, title, badges (meal types, cuisine, tags), prep time, kcal
@@ -250,15 +265,18 @@ Note: `quantity` and `unit` columns were removed in migration `002_fix_shopping_
 - `src/lib/repository.ts` — `Repository` interface + `db` export (entry point for all data access)
 - `src/lib/repository/mock.ts` — in-memory store with seed data (6 ingredients, 3 recipes, 2 meal plans, 2 shopping items)
 - `src/lib/repository/supabase.ts` — Supabase implementation
-- `src/lib/ai.ts` — `getSuggestions()` (mock or real)
+- `src/lib/ai.ts` — `getSuggestions()` + `generateRecipe(criteria)` (mock or real Anthropic)
 - `src/lib/database.types.ts` — Supabase Row/Insert/Update types (keep in sync with migrations)
 - `src/lib/supabase.ts` — raw Supabase client, lazy singleton via `getSupabaseClient()`
 - `src/lib/anthropic.ts` — raw Anthropic client (internal)
 - `src/app/api/login/route.ts` — password auth: validates `FAMILY_PASSWORD`, sets httpOnly cookie
 - `src/app/api/logout/route.ts` — clears auth cookie
 - `src/app/api/suggestions/route.ts` — AI suggestions API route
+- `src/app/api/generate-recipe/route.ts` — AI recipe generation API route (sanitizes criteria + model output)
+- `src/app/recipes/generate/page.tsx` — server component for the AI generator page (loads ingredients + tags)
+- `src/components/recipes/RecipeGenerator.tsx` — criteria form + generated recipe preview + save flow
 - `src/app/ingredients/actions.ts` — ingredient server actions
-- `src/app/recipes/actions.ts` — recipe server actions (createRecipe, updateRecipe, deleteRecipe)
+- `src/app/recipes/actions.ts` — recipe server actions (`createRecipe` returns the created `Recipe`, `updateRecipe`, `deleteRecipe`)
 - `src/app/meal-plan/actions.ts` — meal plan server actions (getMealPlansForWeek, addMealPlan, removeMealPlan)
 - `src/app/shopping/actions.ts` — shopping list server actions
 - `src/components/recipes/RecipeList.tsx` — recipe card grid with multi-filter and inline add form
