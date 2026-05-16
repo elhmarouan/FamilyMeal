@@ -57,6 +57,26 @@ function cardGradient(id: string) {
   return CARD_GRADIENTS[id.charCodeAt(id.length - 1) % CARD_GRADIENTS.length];
 }
 
+function buildGenerateHref({
+  filter,
+  cuisineFilter,
+  activeTags,
+  showOnlyReady,
+}: {
+  filter: MealType | "all";
+  cuisineFilter: CuisineType | "all";
+  activeTags: string[];
+  showOnlyReady: boolean;
+}): string {
+  const params = new URLSearchParams();
+  if (filter !== "all") params.set("mealType", filter);
+  if (cuisineFilter !== "all") params.set("cuisine", cuisineFilter);
+  if (activeTags.length > 0) params.set("tags", activeTags.join(","));
+  if (showOnlyReady) params.set("stock", "1");
+  const qs = params.toString();
+  return qs ? `/recipes/generate?${qs}` : "/recipes/generate";
+}
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface IngredientRow {
@@ -473,9 +493,14 @@ export default function RecipeList({
         </div>
         <div className="flex flex-shrink-0 items-start gap-2">
           <Link
-            href="/recipes/generate"
+            href={buildGenerateHref({
+              filter,
+              cuisineFilter,
+              activeTags,
+              showOnlyReady,
+            })}
             className="btn-ghost !py-2 border border-brand-200/80 text-brand-700 hover:bg-brand-50/80"
-            title="Générer une recette avec l'IA"
+            title="Générer une recette avec l'IA (basée sur tes filtres actifs)"
           >
             <Sparkles className="w-4 h-4" />
             <span className="hidden sm:inline">Générer avec IA</span>

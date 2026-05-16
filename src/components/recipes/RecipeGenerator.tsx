@@ -71,12 +71,17 @@ const EMPTY_CRITERIA: CriteriaState = {
 export default function RecipeGenerator({
   ingredients,
   allTags,
+  initialCriteria,
 }: {
   ingredients: Ingredient[];
   allTags: string[];
+  initialCriteria?: Partial<CriteriaState>;
 }) {
   const router = useRouter();
-  const [criteria, setCriteria] = useState<CriteriaState>(EMPTY_CRITERIA);
+  const [criteria, setCriteria] = useState<CriteriaState>({
+    ...EMPTY_CRITERIA,
+    ...initialCriteria,
+  });
   const [generated, setGenerated] = useState<GeneratedRecipe | null>(null);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
