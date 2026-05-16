@@ -15,9 +15,12 @@ export async function createRecipe(data: {
   steps: string[];
   tags: string[];
   notes: string | null;
+  source?: string | null;
 }) {
-  await db.recipes.create({ ...data, source: "manual" });
+  const { source = "manual", ...rest } = data;
+  const recipe = await db.recipes.create({ ...rest, source });
   revalidatePath("/recipes");
+  return recipe;
 }
 
 export async function updateRecipe(
